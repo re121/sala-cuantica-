@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sala de Juegos Cuánticos · Re1</title>
+<meta name="description" content="Quantum Game Room by Re1: two browser games built on real quantum physics. Quantum Duel (gates, superposition, entanglement) and Schrödinger's Cat (measurement, Zeno effect).">
+<meta property="og:title" content="Quantum Game Room · Re1">
+<meta property="og:description" content="Two games, real quantum physics. Play in your browser.">
+<meta property="og:image" content="https://re121.github.io/sala-cuantica-/cover.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{--bg:#05060d;--panel:#0d1326;--panel2:#131c35;--line:#223256;--txt:#e6ecff;--dim:#8da0c8;
     --neon:#36e0c8;--pink:#ff5d8f;--gold:#ffd35c;--you:#36e0c8;--foe:#ff5d8f;
@@ -114,42 +119,120 @@
   .tip{font-size:12.5px;color:var(--dim);margin-top:12px;line-height:1.5;min-height:34px}
   .tip b{color:var(--alive)} .tip .w{color:var(--gold)}
   .g-cardbtn{background:linear-gradient(90deg,var(--alive),#2bb87f);color:#04121a}
+
+
+  /* ---- amplitudes con signo (Interferencia, Bell) ---- */
+  .amps{display:flex;gap:10px;height:170px;position:relative;margin-top:4px}
+  .amps::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+  .acol{flex:1;position:relative}
+  .abar{position:absolute;left:12%;right:12%;border-radius:6px;transition:all .3s}
+  .abar.pos{background:linear-gradient(180deg,var(--neon),#1f8f7f)}
+  .abar.neg{background:linear-gradient(0deg,var(--pink),#b23a5c)}
+  .aghost{position:absolute;left:6%;right:6%;border:2px dashed var(--gold);border-radius:7px;opacity:.75}
+  .alab{display:flex;gap:10px;margin-top:6px}
+  .alab div{flex:1;text-align:center;font-size:13px;font-weight:700;letter-spacing:1px}
+  .alab small{display:block;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:0}
+  .goal{font-size:13px;color:var(--dim);margin-bottom:8px;line-height:1.5}
+  .goal b{color:var(--gold)}
+  .legend{font-size:11px;color:var(--dim);margin-top:8px}
+  .legend i{display:inline-block;width:12px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:middle}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tabs button{flex:1;min-width:70px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 6px;font-size:16px;font-weight:800;cursor:pointer}
+  .tabs button.on{border-color:var(--gold);color:var(--gold)}
+  .tabs button small{display:block;font-size:10px;color:var(--alive);font-weight:400;min-height:12px}
+  .gates.g3{grid-template-columns:repeat(3,1fr)}
+  .status{font-size:12.5px;color:var(--dim);margin-top:10px;min-height:18px;line-height:1.5}
+  .status b{color:var(--txt)}
+  .hist{display:flex;gap:8px;align-items:flex-end;height:110px;margin:12px 0 4px}
+  .hist div{flex:1;text-align:center;font-size:11px;color:var(--dim)}
+  .hist span{display:block;background:linear-gradient(180deg,var(--blue),#2b4fa0);border-radius:6px 6px 0 0;margin-bottom:4px;transition:height .5s}
+
+  /* ---- Corrector ---- */
+  .qrow{display:flex;gap:10px;margin-bottom:10px}
+  .logical{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .lbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:6px}
+  .lbar .a{background:var(--neon)} .lbar .b{background:var(--pink)}
+  .lbar.dead{opacity:.25;filter:grayscale(1)}
+  .ltxt{font-size:11.5px;color:var(--dim);margin-top:5px}
+  .qubits{display:flex;justify-content:center;gap:22px;margin:10px 0 28px}
+  .qb{width:62px;height:62px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--panel2);position:relative}
+  .qb small{position:absolute;bottom:-18px;font-size:10px;color:var(--dim)}
+  .pars{display:flex;gap:10px}
+  .par{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .par b{display:block;font-size:24px;margin:4px 0;min-height:30px}
+  .par b.p{color:var(--alive)} .par b.m{color:var(--dead)}
+  .par button{background:transparent;color:var(--neon);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;cursor:pointer}
+  .peeks{font-size:11px;color:var(--dim);text-align:center;margin-top:10px}
+  .peeks button{background:transparent;color:var(--dim);border:1px dashed var(--line);border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;margin:0 3px}
+  .syn{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.6;display:none}
+  .syn.on{display:block}
+  .syn table{border-collapse:collapse;margin:4px auto}
+  .syn td{border:1px solid var(--line);padding:3px 10px}
+  .next{background:linear-gradient(90deg,#2b7cff,var(--blue));color:#04121a;border:none;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:800;cursor:pointer;margin-top:10px}
+
+  /* ---- Guía docente ---- */
+  .guide{font-size:14px;line-height:1.6;color:var(--txt)}
+  .guide h3{color:var(--neon);margin:18px 0 6px;font-size:16px;letter-spacing:.5px}
+  .guide p{margin:6px 0;color:#c2cfee}
+  .guide table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  .guide th,.guide td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  .guide th{color:var(--gold);font-weight:700;background:var(--panel2)}
+  .guide ol,.guide ul{padding-left:20px;margin:6px 0;color:#c2cfee}
+  .guide li{margin-bottom:5px}
+  .edu{display:block;margin:16px auto 0;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:8px 18px;font-size:13px;cursor:pointer}
+  .pick .lvl{float:right;font-size:11px;color:var(--gold)}
+
+  /* ---- idioma ---- */
+  .lang{position:absolute;top:0;right:0;display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;z-index:10}
+  .lang button{background:transparent;color:var(--dim);border:none;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1px}
+  .lang button.on{background:var(--panel2);color:var(--neon)}
 </style>
 </head>
 <body>
 <div class="app">
 
+  <div class="lang"><button data-lang="en">EN</button><button data-lang="es">ES</button></div>
+
   <!-- ========== MENÚ ========== -->
   <div class="screen on" id="screen-menu">
     <div class="hero">
-      <h1>SALA DE JUEGOS CUÁNTICOS</h1>
-      <div class="by">por RE1</div>
-      <div class="sub">dos juegos, física cuántica de verdad</div>
+      <h1 data-i="m_title">SALA DE JUEGOS CUÁNTICOS</h1>
+      <div class="by" data-i="m_by">por RE1</div>
+      <div class="sub" data-i="m_sub">dos juegos, física cuántica de verdad</div>
     </div>
     <div class="cards">
-      <div class="pick" data-go="duelo">
-        <div class="ico">🤖⚔️👾</div>
-        <h3>Duelo Cuántico</h3>
-        <p>Bots que luchan con qubits. Usa puertas cuánticas (H, X, Z, CNOT) para dejar el sistema en |10⟩ y disparar. Enseña superposición y entrelazamiento.</p>
-        <span class="tag">3 bots · de fácil a difícil</span>
+      <div class="pick" data-go="intf">
+        <span class="lvl" data-i="lvl1">nivel 1</span><div class="ico">🌊➖➕</div>
+        <h3 data-i="m_i_t">Interferencia</h3><p data-i="m_i_p"></p><span class="tag" data-i="m_i_tag"></span>
       </div>
       <div class="pick" data-go="gato">
-        <div class="ico">🐱❓💀</div>
-        <h3>El Gato de Schrödinger</h3>
-        <p>Vivo y muerto a la vez. Observa en el momento justo para mantenerlo vivo: el efecto Zeno. Enseña el problema de la medición.</p>
-        <span class="tag">récord por tiempo</span>
+        <span class="lvl" data-i="lvl1">nivel 1</span><div class="ico">🐱❓💀</div>
+        <h3 data-i="m_g_t">El Gato de Schrödinger</h3><p data-i="m_g_p"></p><span class="tag" data-i="m_g_tag"></span>
+      </div>
+      <div class="pick" data-go="duelo">
+        <span class="lvl" data-i="lvl2">nivel 2</span><div class="ico">🤖⚔️👾</div>
+        <h3 data-i="m_d_t">Duelo Cuántico</h3><p data-i="m_d_p"></p><span class="tag" data-i="m_d_tag"></span>
+      </div>
+      <div class="pick" data-go="bell">
+        <span class="lvl" data-i="lvl2">nivel 2</span><div class="ico">🔗⚛️🔗</div>
+        <h3 data-i="m_b_t">Estados de Bell</h3><p data-i="m_b_p"></p><span class="tag" data-i="m_b_tag"></span>
+      </div>
+      <div class="pick" data-go="qec">
+        <span class="lvl" data-i="lvl3">nivel 3</span><div class="ico">🛡️🔧⚛️</div>
+        <h3 data-i="m_q_t">Corrector Cuántico</h3><p data-i="m_q_p"></p><span class="tag" data-i="m_q_tag"></span>
       </div>
     </div>
-    <div class="foot">Hecho para el Ultimate AI Game Hackathon · física cuántica real, un solo archivo.</div>
+    <button class="edu" data-go="edu" data-i="edu_btn">🎓 Guía para docentes</button>
+    <div class="foot" data-i="m_foot">Hecho para el Ultimate AI Game Hackathon · física cuántica real, un solo archivo.</div>
   </div>
 
   <!-- ========== DUELO ========== -->
   <div class="screen" id="screen-duelo">
-    <button class="back" data-menu>← Menú</button>
-    <h1 style="font-size:22px">DUELO CUÁNTICO</h1>
-    <div class="sub">objetivo: deja el estado en <span style="color:var(--gold)">|10⟩</span> y DISPARA</div>
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="d_title">DUELO CUÁNTICO</h1>
+    <div class="sub" data-i="d_sub">objetivo: deja el estado en <span style="color:var(--gold)">|10⟩</span> y DISPARA</div>
     <div class="bots">
-      <div class="bot you" id="d_youBot"><div class="face">🤖</div><div class="name">TÚ · RE1</div>
+      <div class="bot you" id="d_youBot"><div class="face">🤖</div><div class="name" data-i="d_you">TÚ · RE1</div>
         <div class="hpwrap"><div class="hp" id="d_youHp"></div></div><div class="hpnum" id="d_youHpN">100 / 100</div></div>
       <div class="vs">VS</div>
       <div class="bot foe" id="d_foeBot"><div class="face" id="d_foeFace">👾</div><div class="name" id="d_foeName">CHATARRA-01</div>
@@ -157,31 +240,31 @@
     </div>
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:12px;color:var(--dim)">REGISTRO CUÁNTICO</div>
-        <label style="font-size:11px;color:var(--dim);cursor:pointer"><input type="checkbox" id="d_expert"> modo experto</label>
+        <div style="font-size:12px;color:var(--dim)" data-i="d_reg">REGISTRO CUÁNTICO</div>
+        <label style="font-size:11px;color:var(--dim);cursor:pointer"><input type="checkbox" id="d_expert"> <span data-i="d_expert">modo experto</span></label>
       </div>
       <div class="bars" id="d_bars"></div>
       <div class="readout">
-        <div class="read hit"><span>Tú aciertas</span><b id="d_pHit">0%</b></div>
-        <div class="read dmg"><span>Te golpean</span><b id="d_pGet">0%</b></div>
+        <div class="read hit"><span data-i="d_hit">Tú aciertas</span><b id="d_pHit">0%</b></div>
+        <div class="read dmg"><span data-i="d_get">Te golpean</span><b id="d_pGet">0%</b></div>
       </div>
     </div>
     <div class="panel">
       <div class="gates">
-        <button class="g q0" data-op="H" data-q="0">H₀<small>tu qubit</small></button>
-        <button class="g q0" data-op="X" data-q="0">X₀<small>tu qubit</small></button>
-        <button class="g q0" data-op="Z" data-q="0">Z₀<small>tu qubit</small></button>
-        <button class="g full" data-op="CNOT">CNOT<small>control tu qubit → qubit enemigo</small></button>
-        <button class="g q1" data-op="H" data-q="1">H₁<small>qubit enemigo</small></button>
-        <button class="g q1" data-op="X" data-q="1">X₁<small>qubit enemigo</small></button>
-        <button class="g q1" data-op="Z" data-q="1">Z₁<small>qubit enemigo</small></button>
-        <button class="g" id="d_undo">↶<small>deshacer</small></button>
+        <button class="g q0" data-op="H" data-q="0">H₀<small data-i="g_yours">tu qubit</small></button>
+        <button class="g q0" data-op="X" data-q="0">X₀<small data-i="g_yours">tu qubit</small></button>
+        <button class="g q0" data-op="Z" data-q="0">Z₀<small data-i="g_yours">tu qubit</small></button>
+        <button class="g full" data-op="CNOT">CNOT<small data-i="g_cnot">control tu qubit → qubit enemigo</small></button>
+        <button class="g q1" data-op="H" data-q="1">H₁<small data-i="g_foes">qubit enemigo</small></button>
+        <button class="g q1" data-op="X" data-q="1">X₁<small data-i="g_foes">qubit enemigo</small></button>
+        <button class="g q1" data-op="Z" data-q="1">Z₁<small data-i="g_foes">qubit enemigo</small></button>
+        <button class="g" id="d_undo">↶<small data-i="g_undo">deshacer</small></button>
       </div>
       <div class="actions">
-        <div class="budget">Puertas: <b id="d_budget">6</b></div>
-        <button class="sm" id="d_reset">Reiniciar ronda</button>
+        <div class="budget"><span data-i="d_gates">Puertas:</span> <b id="d_budget">6</b></div>
+        <button class="sm" id="d_reset" data-i="d_reset">Reiniciar ronda</button>
         <div class="spacer"></div>
-        <button class="fire" id="d_fire">⚡ DISPARAR</button>
+        <button class="fire" id="d_fire" data-i="d_fire">⚡ DISPARAR</button>
       </div>
       <div class="log" id="d_log"></div>
     </div>
@@ -193,56 +276,387 @@
 
   <!-- ========== GATO ========== -->
   <div class="screen" id="screen-gato">
-    <button class="back" data-menu>← Menú</button>
+    <button class="back" data-menu data-i="back">← Menú</button>
     <div class="gwrap">
-      <h1 style="font-size:22px">EL GATO DE SCHRÖDINGER</h1>
-      <div class="sub">mirar cambia el resultado · efecto Zeno</div>
+      <h1 style="font-size:22px" data-i="g_title">EL GATO DE SCHRÖDINGER</h1>
+      <div class="sub" data-i="g_sub">mirar cambia el resultado · efecto Zeno</div>
       <div class="hud">
-        <div class="stat"><span>Vivo durante</span><b class="g-time" id="g_time">0.0 s</b></div>
-        <div class="stat"><span>Observaciones</span><b class="g-obs" id="g_obs">0</b></div>
-        <div class="stat"><span>Récord</span><b class="g-best" id="g_best">0.0 s</b></div>
+        <div class="stat"><span data-i="g_alivefor">Vivo durante</span><b class="g-time" id="g_time">0.0 s</b></div>
+        <div class="stat"><span data-i="g_obsN">Observaciones</span><b class="g-obs" id="g_obs">0</b></div>
+        <div class="stat"><span data-i="g_rec">Récord</span><b class="g-best" id="g_best">0.0 s</b></div>
       </div>
       <div class="catbox">
         <div class="cat"><div class="st" id="g_alive">🐱</div><div class="st" id="g_dead">💀</div></div>
         <div class="label" id="g_label">vivo y muerto a la vez…</div>
         <div class="meterwrap">
-          <div class="mrow"><span>riesgo de encontrarlo muerto</span><span id="g_pdeadN">0%</span></div>
+          <div class="mrow"><span data-i="g_risk">riesgo de encontrarlo muerto</span><span id="g_pdeadN">0%</span></div>
           <div class="meter"><div class="fill" id="g_fill"></div></div>
         </div>
-        <button class="obs" id="g_obsBtn">👁 OBSERVAR</button>
+        <button class="obs" id="g_obsBtn" data-i="g_obsBtn">👁 OBSERVAR</button>
         <div class="tip" id="g_tip">Pulsa <b>OBSERVAR</b> a menudo para mantenerlo vivo.</div>
 
         <div class="overlay" id="g_intro">
-          <div class="card"><h2>🐱 CÓMO JUGAR</h2>
-            <p>El gato está <b style="color:var(--alive)">vivo</b> y <b style="color:var(--dead)">muerto</b> a la vez. El riesgo sube solo.</p>
-            <p>Al <span class="hl">OBSERVAR</span> (o barra espaciadora) la caja se abre y colapsa: si está vivo, el riesgo vuelve a 0; si está muerto, fin.</p>
-            <p class="hl" style="font-size:13px">Observar seguido, con el riesgo bajo, lo mantiene vivo: efecto Zeno. Pero la radiación se acelera.</p>
-            <button class="g-cardbtn" id="g_startBtn">EMPEZAR</button></div>
+          <div class="card"><h2 data-i="g_how">🐱 CÓMO JUGAR</h2>
+            <p data-i="g_i1">El gato está <b style="color:var(--alive)">vivo</b> y <b style="color:var(--dead)">muerto</b> a la vez. El riesgo sube solo.</p>
+            <p data-i="g_i2">Al <span class="hl">OBSERVAR</span> (o barra espaciadora) la caja se abre y colapsa: si está vivo, el riesgo vuelve a 0; si está muerto, fin.</p>
+            <p class="hl" style="font-size:13px" data-i="g_i3">Observar seguido, con el riesgo bajo, lo mantiene vivo: efecto Zeno. Pero la radiación se acelera.</p>
+            <button class="g-cardbtn" id="g_startBtn" data-i="g_start">EMPEZAR</button></div>
         </div>
         <div class="overlay hidden" id="g_over">
-          <div class="card"><h2 style="color:var(--dead)">☠ COLAPSÓ EN MUERTO</h2>
-            <p id="g_overBody"></p><button class="g-cardbtn" id="g_againBtn">OTRA VEZ</button></div>
+          <div class="card"><h2 style="color:var(--dead)" data-i="g_overT">☠ COLAPSÓ EN MUERTO</h2>
+            <p id="g_overBody"></p><button class="g-cardbtn" id="g_againBtn" data-i="g_again">OTRA VEZ</button></div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- ========== INTERFERENCIA ========== -->
+  <div class="screen" id="screen-intf">
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="i_title">INTERFERENCIA</h1>
+    <div class="sub" data-i="i_sub">un cúbit, tres puertas · las amplitudes tienen signo</div>
+    <div class="tabs" id="i_tabs"></div>
+    <div class="panel">
+      <div class="goal" id="i_goal"></div>
+      <div class="amps" id="i_amps"></div>
+      <div class="alab" id="i_lab"></div>
+      <div class="legend"><i style="background:var(--neon)"></i><span data-i="lg_pos">amplitud +</span><i style="background:var(--pink)"></i><span data-i="lg_neg">amplitud −</span><i style="border:2px dashed var(--gold)"></i><span data-i="lg_goal">objetivo</span></div>
+    </div>
+    <div class="panel">
+      <div class="gates g3" id="i_gates"></div>
+      <div class="actions">
+        <div class="budget"><span data-i="moves">Puertas usadas:</span> <b id="i_moves">0</b></div>
+        <button class="sm" id="i_undo" data-i="g_undo">deshacer</button>
+        <button class="sm" id="i_reset" data-i="d_reset">Reiniciar ronda</button>
+        <div class="spacer"></div>
+        <button class="sm" id="i_measure" data-i="measure">🎲 Medir</button>
+      </div>
+      <div class="status" id="i_status"></div>
+    </div>
+    <div class="overlay hidden" id="i_msg"><div class="card"><h2 id="i_msgT"></h2><p id="i_msgB"></p><button class="d-cardbtn" id="i_msgBtn"></button></div></div>
+  </div>
+
+  <!-- ========== BELL ========== -->
+  <div class="screen" id="screen-bell">
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="b_title">ESTADOS DE BELL</h1>
+    <div class="sub" data-i="b_sub">crea los cuatro estados entrelazados con el mínimo de puertas</div>
+    <div class="tabs" id="b_tabs"></div>
+    <div class="panel">
+      <div class="goal" id="b_goal"></div>
+      <div class="amps" id="b_amps"></div>
+      <div class="alab" id="b_lab"></div>
+    </div>
+    <div class="panel">
+      <div class="gates">
+        <button class="g q0" data-bop="H" data-q="0">H₀</button>
+        <button class="g q0" data-bop="X" data-q="0">X₀</button>
+        <button class="g q0" data-bop="Z" data-q="0">Z₀</button>
+        <button class="g" data-bop="CNOT">CNOT<small>0 → 1</small></button>
+        <button class="g q1" data-bop="H" data-q="1">H₁</button>
+        <button class="g q1" data-bop="X" data-q="1">X₁</button>
+        <button class="g q1" data-bop="Z" data-q="1">Z₁</button>
+        <button class="g" id="b_undo">↶<small data-i="g_undo">deshacer</small></button>
+      </div>
+      <div class="actions">
+        <div class="budget"><span data-i="moves">Puertas usadas:</span> <b id="b_moves">0</b></div>
+        <button class="sm" id="b_reset" data-i="d_reset">Reiniciar ronda</button>
+      </div>
+      <div class="status" id="b_status"></div>
+    </div>
+    <div class="overlay hidden" id="b_msg"><div class="card"><h2 id="b_msgT"></h2><p id="b_msgB"></p>
+      <div class="hist" id="b_hist"></div><p id="b_msgC" style="font-size:13px;color:var(--dim)"></p>
+      <button class="sm" id="b_run" data-i="b_run">🎲 Medir 100 veces</button>
+      <button class="d-cardbtn" id="b_msgBtn"></button></div></div>
+  </div>
+
+  <!-- ========== CORRECTOR ========== -->
+  <div class="screen" id="screen-qec">
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="q_title">CORRECTOR CUÁNTICO</h1>
+    <div class="sub" id="q_lvl"></div>
+    <div class="hud">
+      <div class="stat"><span data-i="q_round">Ronda</span><b class="g-time" id="q_rn">1 / 8</b></div>
+      <div class="stat"><span data-i="q_saved">Salvadas</span><b class="g-obs" id="q_sc">0</b></div>
+      <div class="stat"><span data-i="q_streak">Racha</span><b class="g-best" id="q_st">0</b></div>
+    </div>
+    <div class="panel">
+      <div class="logical"><div style="font-size:12px;color:var(--dim)" data-i="q_logical">CÚBIT LÓGICO PROTEGIDO</div>
+        <div class="lbar" id="q_lbar"><div class="a" id="q_la"></div><div class="b" id="q_lb"></div></div>
+        <div class="ltxt" id="q_ltxt"></div></div>
+      <div class="qubits"><div class="qb">❔<small>1</small></div><div class="qb">❔<small>2</small></div><div class="qb">❔<small>3</small></div></div>
+      <div class="pars">
+        <div class="par"><span id="q_p1l">Z₁Z₂</span><b id="q_p1">?</b><button id="q_m1" data-i="q_measure">medir paridad</button></div>
+        <div class="par"><span id="q_p2l">Z₂Z₃</span><b id="q_p2">?</b><button id="q_m2" data-i="q_measure">medir paridad</button></div>
+      </div>
+      <div class="peeks"><span data-i="q_peek">mirar un cúbit directamente (trampa):</span>
+        <button data-peek="0">👁 1</button><button data-peek="1">👁 2</button><button data-peek="2">👁 3</button></div>
+    </div>
+    <div class="panel">
+      <div class="gates" id="q_fix"></div>
+      <div class="status" id="q_status"></div>
+      <button class="next hidden" id="q_next" data-i="q_next">Siguiente ronda →</button>
+      <div style="text-align:right"><button class="sm" id="q_hint" data-i="q_hint" style="margin-top:8px">💡 pista</button></div>
+      <div class="syn" id="q_syn"></div>
+    </div>
+    <div class="overlay" id="q_intro"><div class="card"><h2 data-i="q_introT">🛡️ CORRECTOR CUÁNTICO</h2>
+      <p data-i="q_i1"></p><p data-i="q_i2"></p><p class="hl" style="font-size:13px" data-i="q_i3"></p>
+      <button class="d-cardbtn" id="q_start" data-i="g_start">EMPEZAR</button></div></div>
+    <div class="overlay hidden" id="q_end"><div class="card"><h2 id="q_endT"></h2><p id="q_endB"></p><button class="d-cardbtn" id="q_endBtn"></button></div></div>
+  </div>
+
+  <!-- ========== GUÍA DOCENTE ========== -->
+  <div class="screen" id="screen-edu">
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="e_title">GUÍA PARA DOCENTES</h1>
+    <div class="sub" data-i="e_sub">cómo usar la Sala en una clase de introducción a la computación cuántica</div>
+    <div class="panel guide" id="e_body" data-i="e_body"></div>
+  </div>
+
 </div>
 
 <script>
+/* ============ idioma / language ============ */
+const L={
+ es:{
+  doc:'Sala de Juegos Cuánticos · Re1',
+  m_title:'SALA DE JUEGOS CUÁNTICOS',m_by:'por RE1',m_sub:'dos juegos, física cuántica de verdad',
+  m_d_t:'Duelo Cuántico',m_d_p:'Bots que luchan con qubits. Usa puertas cuánticas (H, X, Z, CNOT) para dejar el sistema en |10⟩ y disparar. Enseña superposición y entrelazamiento.',m_d_tag:'3 bots · de fácil a difícil',
+  m_g_t:'El Gato de Schrödinger',m_g_p:'Vivo y muerto a la vez. Observa en el momento justo para mantenerlo vivo: el efecto Zeno. Enseña el problema de la medición.',m_g_tag:'récord por tiempo',
+  m_foot:'Hecho para el Ultimate AI Game Hackathon · física cuántica real, un solo archivo.',
+  back:'← Menú',
+  d_title:'DUELO CUÁNTICO',d_sub:'objetivo: deja el estado en <span style="color:var(--gold)">|10⟩</span> y DISPARA',d_you:'TÚ · RE1',
+  d_reg:'REGISTRO CUÁNTICO',d_expert:'modo experto',d_hit:'Tú aciertas',d_get:'Te golpean',
+  g_yours:'tu qubit',g_foes:'qubit enemigo',g_cnot:'control tu qubit → qubit enemigo',g_undo:'deshacer',
+  d_gates:'Puertas:',d_reset:'Reiniciar ronda',d_fire:'⚡ DISPARAR',
+  target:'▼ META',mean:['ambos fallan','él te pega','¡tú le pegas!','ambos pegan'],
+  tips:['Fácil: su qubit está armado (|01⟩). Voltea los dos bits para llegar a |10⟩.',
+        'Pone tu qubit en superposición con H₀. Usa H₀ para deshacerla y luego ordena.',
+        '¡Te enreda los qubits con CNOT! Voltear uno solo no basta: usa CNOT para desenredar.'],
+  lg_appear:'⚔️ Aparece <b>{n}</b>. {t}',lg_scramble:'🌀 {n} revuelve el estado.',
+  lg_measure:'🎲 Mides y colapsa en <b>{s}</b> — {m}',lg_hitfoe:'💥 Le quitas <b>{d}</b> a {n}.',
+  lg_hityou:'🩸 <span class="foeword">{n}</span> te quita <b>{d}</b>.',
+  win_all_t:'🏆 ¡CAMPEÓN CUÁNTICO!',win_all_b:'Venciste a los tres bots con puertas cuánticas de verdad: superposición, fase y entrelazamiento.',again:'JUGAR DE NUEVO',
+  win_t:'✅ BOT DESTRUIDO',win_b:'Siguiente: <b>{n}</b>. {t}',next:'SIGUIENTE',
+  lose_t:'💀 TE DESCONECTARON',lose_b:'Lleva el estado a <span style="color:var(--gold)">|10⟩</span> antes de disparar (aciertas 100%, te golpean 0%).',retry:'REINTENTAR',
+  g_title:'EL GATO DE SCHRÖDINGER',g_sub:'mirar cambia el resultado · efecto Zeno',
+  g_alivefor:'Vivo durante',g_obsN:'Observaciones',g_rec:'Récord',g_risk:'riesgo de encontrarlo muerto',g_obsBtn:'👁 OBSERVAR',
+  g_how:'🐱 CÓMO JUGAR',
+  g_i1:'El gato está <b style="color:var(--alive)">vivo</b> y <b style="color:var(--dead)">muerto</b> a la vez. El riesgo sube solo.',
+  g_i2:'Al <span class="hl">OBSERVAR</span> (o barra espaciadora) la caja se abre y colapsa: si está vivo, el riesgo vuelve a 0; si está muerto, fin.',
+  g_i3:'Observar seguido, con el riesgo bajo, lo mantiene vivo: efecto Zeno. Pero la radiación se acelera.',
+  g_start:'EMPEZAR',g_overT:'☠ COLAPSÓ EN MUERTO',g_again:'OTRA VEZ',
+  gl_clear:'claramente vivo',gl_lost:'casi perdido…',gl_both:'vivo y muerto a la vez…',
+  tip_start:'Pulsa <b>OBSERVAR</b> a menudo para mantenerlo vivo.',
+  tip_alive:'👁 <b>¡Vivo!</b> Al mirar, el estado colapsó a vivo y el riesgo volvió a 0. <span class="w">Efecto Zeno.</span>',
+  over_time:'Esperaste demasiado: la radiación llevó el estado al 100% de muerte y la caja se abrió sola. ',
+  over_open:'Abriste la caja con el riesgo al <b style="color:var(--dead)">{p}%</b> y la medida lo fijó en muerto. ',
+  over_tail:'Aguantaste <b style="color:var(--gold)">{s} s</b> con {o} observaciones.<br><br><span style="color:var(--dim);font-size:13px">La consecuencia: medir no es neutral. Observar a tiempo lo mantenía vivo; medir tarde lo mató.</span>'
+ },
+ en:{
+  doc:'Quantum Game Room · Re1',
+  m_title:'QUANTUM GAME ROOM',m_by:'by RE1',m_sub:'two games, real quantum physics',
+  m_d_t:'Quantum Duel',m_d_p:'Bots that fight with qubits. Use real quantum gates (H, X, Z, CNOT) to put the system in |10⟩ and fire. Teaches superposition and entanglement.',m_d_tag:'3 bots · easy to hard',
+  m_g_t:'Schrödinger’s Cat',m_g_p:'Alive and dead at once. Observe at the right moment to keep it alive: the quantum Zeno effect. Teaches the measurement problem.',m_g_tag:'best time record',
+  m_foot:'Made for the Ultimate AI Game Hackathon · real quantum physics, one single file.',
+  back:'← Menu',
+  d_title:'QUANTUM DUEL',d_sub:'goal: leave the state in <span style="color:var(--gold)">|10⟩</span> and FIRE',d_you:'YOU · RE1',
+  d_reg:'QUANTUM REGISTER',d_expert:'expert mode',d_hit:'You hit',d_get:'You get hit',
+  g_yours:'your qubit',g_foes:'enemy qubit',g_cnot:'control your qubit → enemy qubit',g_undo:'undo',
+  d_gates:'Gates:',d_reset:'Reset round',d_fire:'⚡ FIRE',
+  target:'▼ GOAL',mean:['both miss','he hits you','you hit him!','both hit'],
+  tips:['Easy: his qubit is armed (|01⟩). Flip both bits to reach |10⟩.',
+        'He puts your qubit in superposition with H₀. Use H₀ to undo it, then sort the bits.',
+        'He entangles your qubits with CNOT! Flipping one is not enough: use CNOT to untangle.'],
+  lg_appear:'⚔️ <b>{n}</b> appears. {t}',lg_scramble:'🌀 {n} scrambles the state.',
+  lg_measure:'🎲 You measure and it collapses to <b>{s}</b> — {m}',lg_hitfoe:'💥 You deal <b>{d}</b> to {n}.',
+  lg_hityou:'🩸 <span class="foeword">{n}</span> deals <b>{d}</b> to you.',
+  win_all_t:'🏆 QUANTUM CHAMPION!',win_all_b:'You beat all three bots with real quantum gates: superposition, phase and entanglement.',again:'PLAY AGAIN',
+  win_t:'✅ BOT DESTROYED',win_b:'Next: <b>{n}</b>. {t}',next:'NEXT',
+  lose_t:'💀 DISCONNECTED',lose_b:'Bring the state to <span style="color:var(--gold)">|10⟩</span> before firing (you hit 100%, you get hit 0%).',retry:'TRY AGAIN',
+  g_title:'SCHRÖDINGER’S CAT',g_sub:'looking changes the outcome · Zeno effect',
+  g_alivefor:'Alive for',g_obsN:'Observations',g_rec:'Record',g_risk:'risk of finding it dead',g_obsBtn:'👁 OBSERVE',
+  g_how:'🐱 HOW TO PLAY',
+  g_i1:'The cat is <b style="color:var(--alive)">alive</b> and <b style="color:var(--dead)">dead</b> at the same time. The risk rises on its own.',
+  g_i2:'When you <span class="hl">OBSERVE</span> (or press space) the box opens and the state collapses: if it is alive, the risk goes back to 0; if it is dead, game over.',
+  g_i3:'Observing often, while the risk is low, keeps it alive: the Zeno effect. But the radiation speeds up.',
+  g_start:'START',g_overT:'☠ COLLAPSED TO DEAD',g_again:'AGAIN',
+  gl_clear:'clearly alive',gl_lost:'almost lost…',gl_both:'alive and dead at once…',
+  tip_start:'Press <b>OBSERVE</b> often to keep it alive.',
+  tip_alive:'👁 <b>Alive!</b> Looking collapsed the state to alive and the risk went back to 0. <span class="w">Zeno effect.</span>',
+  over_time:'You waited too long: the radiation pushed the state to 100% dead and the box opened by itself. ',
+  over_open:'You opened the box at <b style="color:var(--dead)">{p}%</b> risk and the measurement fixed it as dead. ',
+  over_tail:'You lasted <b style="color:var(--gold)">{s} s</b> with {o} observations.<br><br><span style="color:var(--dim);font-size:13px">The lesson: measuring is not neutral. Looking in time kept it alive; looking too late killed it.</span>'
+ }
+};
+Object.assign(L.es,{
+  m_sub:'cinco juegos, física cuántica de verdad',
+  m_i_t:'Interferencia',m_i_p:'Un cúbit y tres puertas (H, X, Z). Descubre que las amplitudes tienen signo y pueden cancelarse: la base de todo algoritmo cuántico.',m_i_tag:'5 niveles · empieza aquí',
+  m_b_t:'Estados de Bell',m_b_p:'Entrelaza dos cúbits y crea los cuatro estados de Bell con el mínimo de puertas. Mide 100 veces y mira las correlaciones.',m_b_tag:'4 retos · estrellas',
+  m_q_t:'Corrector Cuántico',m_q_p:'El ruido gira tus cúbits. Encuentra el error midiendo solo paridades, sin mirar: así funciona la corrección de errores cuánticos.',m_q_tag:'2 niveles · bit y fase',
+  lvl1:'nivel 1',lvl2:'nivel 2',lvl3:'nivel 3',
+  edu_btn:'🎓 Guía para docentes',
+  lg_pos:'amplitud +',lg_neg:'amplitud −',lg_goal:'objetivo',moves:'Puertas usadas:',measure:'🎲 Medir',
+  i_title:'INTERFERENCIA',i_sub:'un cúbit, tres puertas · las amplitudes tienen signo',
+  i_lv:[
+   {n:'Voltear',g:'Lleva <b>|0⟩</b> a <b>|1⟩</b>.',d:'X es el NOT cuántico: intercambia las amplitudes de |0⟩ y |1⟩. Esto también existe en un ordenador normal.'},
+   {n:'Superposición',g:'Lleva |0⟩ a <b>(|0⟩ + |1⟩)/√2</b>: 50 % y 50 %, las dos amplitudes positivas.',d:'H (Hadamard) crea una superposición: el cúbit no es 0 ni 1 hasta que lo mides.'},
+   {n:'Signo menos',g:'Llega a <b>(|0⟩ − |1⟩)/√2</b>: mismas probabilidades, pero con signo menos en |1⟩.',d:'Z no cambia las probabilidades, solo el signo (la fase). Al medir no se nota… todavía.'},
+   {n:'Interferencia',g:'Lleva |0⟩ a <b>|1⟩</b> ¡sin la puerta X!',d:'H·Z·H = X. El signo menos hizo que las amplitudes de |0⟩ se cancelaran y las de |1⟩ se sumaran. Eso es interferencia: la base de los algoritmos cuánticos.'},
+   {n:'Al revés',g:'Empiezas en (|0⟩ − |1⟩)/√2. Llega a <b>|0⟩</b>.',d:'Deshiciste una superposición sin medir: la fase no se había perdido, solo estaba escondida.'}],
+  i_only:'Puertas disponibles: ',
+  i_won:'✅ ¡Conseguido!',i_wonB:'{d}<br><br>Usaste <b>{n}</b> puertas (mínimo: <b>{m}</b>). {s}',i_next:'SIGUIENTE NIVEL',i_all:'🏆 ¡Dominas la interferencia!',i_allB:'Ahora prueba el Duelo Cuántico y los Estados de Bell, donde entran dos cúbits.',i_menu:'VOLVER AL MENÚ',
+  i_meas:'🎲 Mediste <b>{v}</b>. La superposición colapsó: el estado ahora es |{v}⟩. Pulsa «Reiniciar ronda» para volver a intentarlo.',
+  i_tipStart:'Pulsa una puerta. Las barras muestran las amplitudes: hacia arriba (+) o hacia abajo (−). La probabilidad es la amplitud al cuadrado.',
+  stars3:'⭐⭐⭐ ¡perfecto!',stars2:'⭐⭐ se puede con menos',
+  b_title:'ESTADOS DE BELL',b_sub:'crea los cuatro estados entrelazados con el mínimo de puertas',
+  b_desc:['siempre iguales','iguales, con signo','siempre distintos','distintos, con signo'],
+  b_goal:'Desde <b>|00⟩</b>, crea <b>{n} = {f}</b> · {d}.',
+  b_tipStart:'Pista: para entrelazar necesitas una superposición (H) y luego CNOT.',
+  b_won:'🔗 ¡Entrelazados!',b_wonB:'Creaste <b>{n}</b> en <b>{k}</b> puertas (mínimo: <b>{m}</b>). {s}<br><br>Ahora mide los dos cúbits 100 veces:',
+  b_same:'Cada cúbit sale al azar (50 %), pero <b>siempre iguales</b>: medir uno decide el otro al instante. Eso es el entrelazamiento.',
+  b_diff:'Cada cúbit sale al azar (50 %), pero <b>siempre opuestos</b>: medir uno decide el otro al instante.',
+  b_sign:' El signo menos no se ve al medir, pero existe: con una H en cada cúbit, las correlaciones cambian.',
+  b_run:'🎲 Medir 100 veces',b_next:'SIGUIENTE ESTADO',b_all:'🏆 ¡Los cuatro estados de Bell!',b_allB:'Son la base de la teleportación cuántica y de la criptografía cuántica (QKD).',
+  q_title:'CORRECTOR CUÁNTICO',q_round:'Ronda',q_saved:'Salvadas',q_streak:'Racha',q_logical:'CÚBIT LÓGICO PROTEGIDO',
+  q_measure:'medir paridad',q_peek:'mirar un cúbit directamente (trampa):',q_next:'Siguiente ronda →',q_hint:'💡 pista',
+  q_lv1:'nivel 1 · el ruido gira bits (X)',q_lv2:'nivel 2 · el ruido gira fases (Z)',
+  q_introT:'🛡️ CORRECTOR CUÁNTICO',
+  q_i1:'Tu cúbit lógico está repartido en 3 cúbits físicos: <b>α|000⟩ + β|111⟩</b>. Cada ronda, el ruido puede girar uno de ellos (o ninguno).',
+  q_i2:'No puedes mirar los cúbits: medirlos destruye α y β. Solo puedes medir <span class="hl">paridades</span>: si dos cúbits son iguales (+1) o distintos (−1).',
+  q_i3:'Con las dos paridades deduce qué cúbit falló y corrígelo. 8 rondas por nivel. En el nivel 2 el ruido gira la fase.',
+  q_fix:'{g} en cúbit {k}',q_none:'No hay error',
+  q_ltxt:'α = {a} · β = {b} · si sobrevive intacto, la información está a salvo',q_lost:'información destruida',
+  q_ok:'✅ Corregido: α y β siguen intactos.',q_okNone:'✅ Bien: esta ronda no había error.',
+  q_fail:'❌ Error lógico: la información se corrompió. El fallo estaba en {w}.',q_wq:'el cúbit {k}',q_wn:'ningún cúbit',
+  q_peekMsg:'👁 Miraste el cúbit {k}: salió {v}. La superposición colapsó y α, β se perdieron. Por eso los códigos reales solo miden paridades.',
+  q_tip:'Mide las dos paridades y luego corrige.',
+  q_syn:'<table><tr><td>+1 , +1</td><td>sin error</td></tr><tr><td>−1 , +1</td><td>cúbit 1</td></tr><tr><td>−1 , −1</td><td>cúbit 2</td></tr><tr><td>+1 , −1</td><td>cúbit 3</td></tr></table>',
+  q_endT:'Nivel {l} terminado',q_endB:'Salvaste <b>{s} de {n}</b> rondas.',q_end1:'Este código solo corrige giros de bit. Un giro de fase (Z) pasaría sin que ninguna paridad Z lo note: para eso está el nivel 2.',
+  q_end2:'Combinando los dos niveles sale el código de Shor de 9 cúbits, que corrige cualquier error en un cúbit. Los ordenadores cuánticos reales usan códigos así (de superficie, QLDPC).',
+  q_lvl2:'NIVEL 2 →',q_again:'OTRA VEZ',
+  e_title:'GUÍA PARA DOCENTES',e_sub:'cómo usar la Sala en una clase de introducción a la computación cuántica',
+  e_body:`<p><b>Público:</b> primeros cursos de grado (Física, Informática, Ingeniería, Matemáticas) o bachillerato avanzado. No hace falta instalar nada: un navegador y el enlace. Los juegos de puertas simulan el vector de estado de verdad, con las puertas H, X, Z y CNOT.</p>
+<h3>Objetivos de aprendizaje</h3>
+<table><tr><th>Juego</th><th>Concepto</th><th>Al terminar, el estudiante sabe…</th></tr>
+<tr><td>Interferencia</td><td>Superposición, fase, interferencia</td><td>explicar por qué H·Z·H = X y por qué la fase no se ve al medir</td></tr>
+<tr><td>Duelo Cuántico</td><td>Registro de 2 cúbits, CNOT</td><td>llevar un estado entrelazado a un estado básico eligiendo puertas</td></tr>
+<tr><td>Estados de Bell</td><td>Entrelazamiento, correlaciones</td><td>preparar los 4 estados de Bell y predecir sus resultados de medida</td></tr>
+<tr><td>Gato de Schrödinger</td><td>Medición, efecto Zeno</td><td>describir cómo medir cambia la evolución de un sistema</td></tr>
+<tr><td>Corrector Cuántico</td><td>Código de repetición, síndromes</td><td>deducir un error a partir de paridades sin destruir α y β</td></tr></table>
+<h3>Sesión propuesta (50 minutos)</h3>
+<ol><li><b>10 min · Interferencia</b>, por parejas. Pregunta de cierre: ¿por qué dos H seguidas no hacen nada?</li>
+<li><b>15 min · Estados de Bell.</b> Cada pareja dibuja el circuito mínimo de los 4 estados y lo compara con la del lado.</li>
+<li><b>15 min · Corrector Cuántico.</b> Que primero usen la «trampa» de mirar un cúbit y expliquen por qué pierden.</li>
+<li><b>10 min · Puesta en común.</b> Conectar con la corrección de errores real (códigos de superficie y QLDPC).</li></ol>
+<h3>Preguntas para clase o examen</h3>
+<ul><li>Escribe la matriz de H y comprueba que H·H = I.</li>
+<li>¿Qué estado da CNOT·(H⊗I)|00⟩? ¿Y si antes aplicas X al segundo cúbit?</li>
+<li>Si las paridades son Z₁Z₂ = +1 y Z₂Z₃ = −1, ¿dónde está el error? ¿Por qué no se pierden α y β?</li>
+<li>¿Por qué el código de 3 cúbits no detecta un error Z? ¿Qué cambia en el nivel 2?</li></ul>
+<h3>Para el profesor</h3>
+<p>Un solo archivo HTML, código abierto (github.com/re121/sala-cuantica-), en español e inglés. Funciona sin conexión si descargáis el archivo. Para propuestas o talleres, contactad con Re1.</p>`
+});
+Object.assign(L.en,{
+  m_sub:'five games, real quantum physics',
+  m_i_t:'Interference',m_i_p:'One qubit and three gates (H, X, Z). Discover that amplitudes have a sign and can cancel out: the basis of every quantum algorithm.',m_i_tag:'5 levels · start here',
+  m_b_t:'Bell States',m_b_p:'Entangle two qubits and build all four Bell states with the fewest gates. Measure 100 times and see the correlations.',m_b_tag:'4 challenges · stars',
+  m_q_t:'Quantum Corrector',m_q_p:'Noise flips your qubits. Find the error by measuring only parities, without looking: this is how quantum error correction works.',m_q_tag:'2 levels · bit and phase',
+  lvl1:'level 1',lvl2:'level 2',lvl3:'level 3',
+  edu_btn:'🎓 Guide for educators',
+  lg_pos:'amplitude +',lg_neg:'amplitude −',lg_goal:'goal',moves:'Gates used:',measure:'🎲 Measure',
+  i_title:'INTERFERENCE',i_sub:'one qubit, three gates · amplitudes have a sign',
+  i_lv:[
+   {n:'Flip',g:'Take <b>|0⟩</b> to <b>|1⟩</b>.',d:'X is the quantum NOT: it swaps the amplitudes of |0⟩ and |1⟩. Ordinary computers have this too.'},
+   {n:'Superposition',g:'Take |0⟩ to <b>(|0⟩ + |1⟩)/√2</b>: 50% and 50%, both amplitudes positive.',d:'H (Hadamard) creates a superposition: the qubit is neither 0 nor 1 until you measure it.'},
+   {n:'Minus sign',g:'Reach <b>(|0⟩ − |1⟩)/√2</b>: same probabilities, but a minus sign on |1⟩.',d:'Z does not change the probabilities, only the sign (the phase). You cannot see it when measuring… yet.'},
+   {n:'Interference',g:'Take |0⟩ to <b>|1⟩</b> without the X gate!',d:'H·Z·H = X. The minus sign made the |0⟩ amplitudes cancel and the |1⟩ amplitudes add up. That is interference: the basis of quantum algorithms.'},
+   {n:'Backwards',g:'You start in (|0⟩ − |1⟩)/√2. Reach <b>|0⟩</b>.',d:'You undid a superposition without measuring: the phase was never lost, only hidden.'}],
+  i_only:'Available gates: ',
+  i_won:'✅ Done!',i_wonB:'{d}<br><br>You used <b>{n}</b> gates (minimum: <b>{m}</b>). {s}',i_next:'NEXT LEVEL',i_all:'🏆 You master interference!',i_allB:'Now try Quantum Duel and Bell States, where a second qubit comes in.',i_menu:'BACK TO MENU',
+  i_meas:'🎲 You measured <b>{v}</b>. The superposition collapsed: the state is now |{v}⟩. Press “Reset round” to try again.',
+  i_tipStart:'Press a gate. The bars show the amplitudes: up (+) or down (−). The probability is the amplitude squared.',
+  stars3:'⭐⭐⭐ perfect!',stars2:'⭐⭐ it can be done with fewer',
+  b_title:'BELL STATES',b_sub:'build the four entangled states with the fewest gates',
+  b_desc:['always equal','equal, with a sign','always different','different, with a sign'],
+  b_goal:'From <b>|00⟩</b>, build <b>{n} = {f}</b> · {d}.',
+  b_tipStart:'Hint: to entangle you need a superposition (H) and then CNOT.',
+  b_won:'🔗 Entangled!',b_wonB:'You built <b>{n}</b> in <b>{k}</b> gates (minimum: <b>{m}</b>). {s}<br><br>Now measure both qubits 100 times:',
+  b_same:'Each qubit is random (50%), but they are <b>always equal</b>: measuring one decides the other instantly. That is entanglement.',
+  b_diff:'Each qubit is random (50%), but they are <b>always opposite</b>: measuring one decides the other instantly.',
+  b_sign:' The minus sign does not show when measuring, but it is there: with an H on each qubit, the correlations change.',
+  b_run:'🎲 Measure 100 times',b_next:'NEXT STATE',b_all:'🏆 All four Bell states!',b_allB:'They are the basis of quantum teleportation and quantum key distribution (QKD).',
+  q_title:'QUANTUM CORRECTOR',q_round:'Round',q_saved:'Saved',q_streak:'Streak',q_logical:'PROTECTED LOGICAL QUBIT',
+  q_measure:'measure parity',q_peek:'look at a qubit directly (cheating):',q_next:'Next round →',q_hint:'💡 hint',
+  q_lv1:'level 1 · noise flips bits (X)',q_lv2:'level 2 · noise flips phases (Z)',
+  q_introT:'🛡️ QUANTUM CORRECTOR',
+  q_i1:'Your logical qubit is spread over 3 physical qubits: <b>α|000⟩ + β|111⟩</b>. Each round, noise may flip one of them (or none).',
+  q_i2:'You cannot look at the qubits: measuring them destroys α and β. You can only measure <span class="hl">parities</span>: whether two qubits are equal (+1) or different (−1).',
+  q_i3:'From the two parities, work out which qubit failed and fix it. 8 rounds per level. In level 2 the noise flips the phase.',
+  q_fix:'{g} on qubit {k}',q_none:'No error',
+  q_ltxt:'α = {a} · β = {b} · if it survives intact, the information is safe',q_lost:'information destroyed',
+  q_ok:'✅ Corrected: α and β are intact.',q_okNone:'✅ Right: there was no error this round.',
+  q_fail:'❌ Logical error: the information got corrupted. The fault was on {w}.',q_wq:'qubit {k}',q_wn:'no qubit',
+  q_peekMsg:'👁 You looked at qubit {k}: it gave {v}. The superposition collapsed and α, β were lost. That is why real codes only measure parities.',
+  q_tip:'Measure both parities, then correct.',
+  q_syn:'<table><tr><td>+1 , +1</td><td>no error</td></tr><tr><td>−1 , +1</td><td>qubit 1</td></tr><tr><td>−1 , −1</td><td>qubit 2</td></tr><tr><td>+1 , −1</td><td>qubit 3</td></tr></table>',
+  q_endT:'Level {l} complete',q_endB:'You saved <b>{s} of {n}</b> rounds.',q_end1:'This code only corrects bit flips. A phase flip (Z) would pass unnoticed by every Z parity: that is what level 2 is for.',
+  q_end2:'Combining both levels gives Shor’s 9-qubit code, which corrects any single-qubit error. Real quantum computers use codes like this (surface codes, QLDPC).',
+  q_lvl2:'LEVEL 2 →',q_again:'AGAIN',
+  e_title:'GUIDE FOR EDUCATORS',e_sub:'how to use the Game Room in an introductory quantum computing class',
+  e_body:`<p><b>Audience:</b> first-year university courses (Physics, Computer Science, Engineering, Mathematics) or advanced high school. Nothing to install: a browser and the link. The gate games simulate the actual state vector, with H, X, Z and CNOT gates.</p>
+<h3>Learning objectives</h3>
+<table><tr><th>Game</th><th>Concept</th><th>By the end, students can…</th></tr>
+<tr><td>Interference</td><td>Superposition, phase, interference</td><td>explain why H·Z·H = X and why phase is invisible to measurement</td></tr>
+<tr><td>Quantum Duel</td><td>2-qubit register, CNOT</td><td>bring an entangled state to a basis state by choosing gates</td></tr>
+<tr><td>Bell States</td><td>Entanglement, correlations</td><td>prepare the 4 Bell states and predict their measurement outcomes</td></tr>
+<tr><td>Schrödinger’s Cat</td><td>Measurement, Zeno effect</td><td>describe how measuring changes the evolution of a system</td></tr>
+<tr><td>Quantum Corrector</td><td>Repetition code, syndromes</td><td>locate an error from parities without destroying α and β</td></tr></table>
+<h3>Suggested session (50 minutes)</h3>
+<ol><li><b>10 min · Interference</b>, in pairs. Closing question: why do two H gates in a row do nothing?</li>
+<li><b>15 min · Bell States.</b> Each pair draws the minimal circuit for all 4 states and compares with their neighbours.</li>
+<li><b>15 min · Quantum Corrector.</b> Let them try the “look at a qubit” cheat first and explain why they lose.</li>
+<li><b>10 min · Wrap-up.</b> Connect to real error correction (surface codes and QLDPC).</li></ol>
+<h3>Questions for class or exams</h3>
+<ul><li>Write the matrix of H and check that H·H = I.</li>
+<li>Which state does CNOT·(H⊗I)|00⟩ give? And if you first apply X to the second qubit?</li>
+<li>If the parities are Z₁Z₂ = +1 and Z₂Z₃ = −1, where is the error? Why are α and β not lost?</li>
+<li>Why does the 3-qubit code not detect a Z error? What changes in level 2?</li></ul>
+<h3>For the instructor</h3>
+<p>One HTML file, open source (github.com/re121/sala-cuantica-), in English and Spanish. Works offline if you download the file. For proposals or workshops, contact Re1.</p>`
+});
+
+let LANG=(function(){try{const s=localStorage.getItem('qroom_lang');if(s==='es'||s==='en')return s;}catch(e){}
+  return (navigator.language||'en').toLowerCase().startsWith('es')?'es':'en';})();
+function t(k,v){let s=L[LANG][k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;}
+function applyLang(){
+  document.documentElement.lang=LANG;document.title=t('doc');
+  document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=t(e.dataset.i);});
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  if(window.DUELO)DUELO.relang();
+  if(window.GATO)GATO.relang();
+  ['INTF','BELL','QEC'].forEach(k=>{if(window[k])window[k].relang();});
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{
+  LANG=b.dataset.lang;try{localStorage.setItem('qroom_lang',LANG);}catch(e){}applyLang();}));
+
 /* ============ navegación ============ */
-const screens={menu:'screen-menu',duelo:'screen-duelo',gato:'screen-gato'};
+const screens={menu:'screen-menu',duelo:'screen-duelo',gato:'screen-gato',intf:'screen-intf',bell:'screen-bell',qec:'screen-qec',edu:'screen-edu'};
 function show(name){
   for(const k in screens) document.getElementById(screens[k]).classList.toggle('on',k===name);
   if(name!=='gato') GATO.leave();
   if(name==='duelo') DUELO.enter();
   if(name==='gato') GATO.enter();
+  if(name==='intf') INTF.enter();
+  if(name==='bell') BELL.enter();
+  if(name==='qec') QEC.enter();
+  window.scrollTo(0,0);
 }
-document.querySelectorAll('.pick').forEach(p=>p.addEventListener('click',()=>show(p.dataset.go)));
+document.querySelectorAll('.pick,.edu').forEach(p=>p.addEventListener('click',()=>show(p.dataset.go)));
 document.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>show('menu')));
 
 /* ============ DUELO ============ */
-const DUELO=(function(){
+var DUELO=(function(){
   const C=(re,im=0)=>[re,im];
   const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
   const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
@@ -257,13 +671,14 @@ const DUELO=(function(){
   const probs=s=>s.map(c=>c[0]*c[0]+c[1]*c[1]);
   const pHit=s=>{const p=probs(s);return p[2]+p[3];};
   const pGet=s=>{const p=probs(s);return p[1]+p[3];};
-  const LABELS=['|00⟩','|01⟩','|10⟩','|11⟩'], MEAN=['ambos fallan','él te pega','¡tú le pegas!','ambos pegan'];
+  const LABELS=['|00⟩','|01⟩','|10⟩','|11⟩'], MEAN=i=>t('mean')[i];
   const FOES=[
-    {name:'CHATARRA-01',face:'👾',hp:80,dy:28,df:22,inter:[['X',1]],tip:'Fácil: su qubit está armado (|01⟩). Voltea los dos bits para llegar a |10⟩.'},
-    {name:'HADAMARD',face:'🛸',hp:100,dy:26,df:24,inter:[['X',1],['H',0]],tip:'Pone tu qubit en superposición con H₀. Usa H₀ para deshacerla y luego ordena.'},
-    {name:'ENREDO-X',face:'🐙',hp:120,dy:25,df:26,inter:[['X',1],['H',0],['CNOT',0,1]],tip:'¡Te enreda los qubits con CNOT! Voltear uno solo no basta: usa CNOT para desenredar.'},
+    {name:'CHATARRA-01',face:'👾',hp:80,dy:28,df:22,inter:[['X',1]],tip:0},
+    {name:'HADAMARD',face:'🛸',hp:100,dy:26,df:24,inter:[['X',1],['H',0]],tip:1},
+    {name:'ENREDO-X',face:'🐙',hp:120,dy:25,df:26,inter:[['X',1],['H',0],['CNOT',0,1]],tip:2},
   ];
   const MAXG=6;
+  const tip=f=>t('tips')[f.tip];
   let foeIdx=0,youHP=100,foeHP=100,state,budget,history=[],roundStart,busy=false;
   const el=id=>document.getElementById(id);
   let next=null;
@@ -275,7 +690,7 @@ const DUELO=(function(){
   function newRound(first){const f=FOES[foeIdx];state=[C(1),C(0),C(0),C(0)];
     for(const o of f.inter)state=o[0]==='CNOT'?cnot(state,o[1],o[2]):single(state,o[1],o[0]==='H'?GH:o[0]==='X'?GX:GZ);
     roundStart=clone(state);budget=MAXG;history=[];
-    log(first?'⚔️ Aparece <b>'+f.name+'</b>. '+f.tip:'🌀 '+f.name+' revuelve el estado.');render();}
+    log(first?t('lg_appear',{n:f.name,t:tip(f)}):t('lg_scramble',{n:f.name}));render();}
   function gate(op,q){if(busy||budget<=0)return;history.push({s:clone(state),b:budget});
     state=op==='CNOT'?cnot(state,0,1):single(state,q,op==='H'?GH:op==='X'?GX:GZ);budget--;render();}
   function undo(){if(busy||!history.length)return;const h=history.pop();state=h.s;budget=h.b;render();}
@@ -283,18 +698,18 @@ const DUELO=(function(){
   function fire(){if(busy)return;busy=true;const p=probs(state);let rnd=Math.random(),acc=0,out=0;
     for(let i=0;i<4;i++){acc+=p[i];if(rnd<=acc){out=i;break;}}
     const q0=(out>>1)&1,q1=out&1,f=FOES[foeIdx];
-    log('🎲 Mides y colapsa en <b>'+LABELS[out]+'</b> — '+MEAN[out]+'.');
+    log(t('lg_measure',{s:LABELS[out],m:MEAN(out)}));
     state=[C(0),C(0),C(0),C(0)];state[out]=C(1);render(true);
     setTimeout(()=>{
-      if(q0){foeHP=Math.max(0,foeHP-f.dy);hurt('d_foeBot');log('💥 Le quitas <b>'+f.dy+'</b> a '+f.name+'.');}
-      if(q1){youHP=Math.max(0,youHP-f.df);hurt('d_youBot');log('🩸 <span class="foeword">'+f.name+'</span> te quita <b>'+f.df+'</b>.');}
+      if(q0){foeHP=Math.max(0,foeHP-f.dy);hurt('d_foeBot');log(t('lg_hitfoe',{d:f.dy,n:f.name}));}
+      if(q1){youHP=Math.max(0,youHP-f.df);hurt('d_youBot');log(t('lg_hityou',{d:f.df,n:f.name}));}
       updHP();
       setTimeout(()=>{busy=false;
         if(foeHP<=0)winFoe();else if(youHP<=0)lose();else newRound(false);},650);
     },450);}
   function render(coll){const p=probs(state),bars=el('d_bars');
     if(!bars.children.length)for(let i=0;i<4;i++){const c=document.createElement('div');c.className='col';
-      c.innerHTML='<div class="target">'+(i===2?'▼ META':'')+'</div><div class="phase"></div><div class="bar"></div><div class="pct"></div><div class="lab">'+LABELS[i]+'<small>'+MEAN[i]+'</small></div>';bars.appendChild(c);}
+      c.innerHTML='<div class="target">'+(i===2?t('target'):'')+'</div><div class="phase"></div><div class="bar"></div><div class="pct"></div><div class="lab">'+LABELS[i]+'<small>'+MEAN(i)+'</small></div>';bars.appendChild(c);}
     const ex=el('d_expert').checked;
     for(let i=0;i<4;i++){const c=bars.children[i];
       c.querySelector('.bar').style.height=Math.max(2,p[i]*100)+'%';
@@ -316,20 +731,21 @@ const DUELO=(function(){
   function msg(t,b,btn,act){el('d_msgTitle').innerHTML=t;el('d_msgBody').innerHTML=b;el('d_msgBtn').textContent=btn;next=act;el('d_msg').classList.remove('hidden');}
   el('d_msgBtn').addEventListener('click',()=>{el('d_msg').classList.add('hidden');if(next)next();});
   function winFoe(){foeIdx++;
-    if(foeIdx>=FOES.length)msg('🏆 ¡CAMPEÓN CUÁNTICO!','Venciste a los tres bots con puertas cuánticas de verdad: superposición, fase y entrelazamiento.','JUGAR DE NUEVO',()=>{foeIdx=0;youHP=100;loadFoe();});
-    else msg('✅ BOT DESTRUIDO','Siguiente: <b>'+FOES[foeIdx].name+'</b>. '+FOES[foeIdx].tip,'SIGUIENTE',()=>loadFoe());}
-  function lose(){msg('💀 TE DESCONECTARON','Lleva el estado a <span style="color:var(--gold)">|10⟩</span> antes de disparar (aciertas 100%, te golpean 0%).','REINTENTAR',()=>{youHP=100;loadFoe();});}
+    if(foeIdx>=FOES.length)msg(t('win_all_t'),t('win_all_b'),t('again'),()=>{foeIdx=0;youHP=100;loadFoe();});
+    else msg(t('win_t'),t('win_b',{n:FOES[foeIdx].name,t:tip(FOES[foeIdx])}),t('next'),()=>loadFoe());}
+  function lose(){msg(t('lose_t'),t('lose_b'),t('retry'),()=>{youHP=100;loadFoe();});}
 
   document.querySelectorAll('#screen-duelo .g[data-op]').forEach(b=>b.addEventListener('click',()=>gate(b.dataset.op,+b.dataset.q)));
   el('d_undo').addEventListener('click',undo);
   el('d_reset').addEventListener('click',resetRound);
   el('d_fire').addEventListener('click',fire);
   el('d_expert').addEventListener('change',()=>render());
-  return {enter};
+  function relang(){el('d_bars').innerHTML='';if(state)render();}
+  return {enter,relang};
 })();
 
 /* ============ GATO ============ */
-const GATO=(function(){
+var GATO=(function(){
   let theta=0,decay=0.25,t0=0,alive=false,obs=0,raf=null,last=0,started=false;
   const store={get(){try{return parseFloat(localStorage.getItem('qcat_best')||'0');}catch(e){return 0;}},
                set(v){try{localStorage.setItem('qcat_best',v);}catch(e){}}};
@@ -343,7 +759,7 @@ const GATO=(function(){
   function leave(){alive=false;if(raf)cancelAnimationFrame(raf);}
   function gstart(){started=true;el('g_intro').classList.add('hidden');el('g_over').classList.add('hidden');
     theta=0;decay=0.25;obs=0;alive=true;t0=performance.now();last=t0;
-    el('g_obsBtn').disabled=false;el('g_tip').innerHTML='Pulsa <b>OBSERVAR</b> a menudo para mantenerlo vivo.';
+    el('g_obsBtn').disabled=false;el('g_tip').innerHTML=t('tip_start');
     if(raf)cancelAnimationFrame(raf);loop();}
   function loop(){const now=performance.now(),dt=(now-last)/1000;last=now;if(!alive)return;
     theta+=decay*dt;decay+=0.02*dt;
@@ -355,22 +771,210 @@ const GATO=(function(){
     el('g_pdeadN').textContent=Math.round(pd*100)+'%';
     el('g_time').textContent=((performance.now()-t0)/1000).toFixed(1)+' s';
     el('g_obs').textContent=obs;
-    el('g_label').textContent=pd<0.08?'claramente vivo':pd>0.75?'casi perdido…':'vivo y muerto a la vez…';}
+    el('g_label').textContent=pd<0.08?t('gl_clear'):pd>0.75?t('gl_lost'):t('gl_both');}
   function observe(){if(!alive)return;obs++;
     if(Math.random()<pDead()){die(false);return;}
-    theta=0;el('g_tip').innerHTML='👁 <b>¡Vivo!</b> Al mirar, el estado colapsó a vivo y el riesgo volvió a 0. <span class="w">Efecto Zeno.</span>';render();}
+    theta=0;el('g_tip').innerHTML=t('tip_alive');render();}
   function die(timeout){alive=false;if(raf)cancelAnimationFrame(raf);el('g_obsBtn').disabled=true;
     const s=(performance.now()-t0)/1000;if(s>best){best=s;store.set(best.toFixed(2));}
     el('g_best').textContent=best.toFixed(1)+' s';el('g_alive').style.opacity=0;el('g_dead').style.opacity=1;
-    el('g_overBody').innerHTML=(timeout?'Esperaste demasiado: la radiación llevó el estado al 100% de muerte y la caja se abrió sola. ':'Abriste la caja con el riesgo al <b style="color:var(--dead)">'+Math.round(pDead()*100)+'%</b> y la medida lo fijó en muerto. ')
-      +'Aguantaste <b style="color:var(--gold)">'+s.toFixed(1)+' s</b> con '+obs+' observaciones.<br><br><span style="color:var(--dim);font-size:13px">La consecuencia: medir no es neutral. Observar a tiempo lo mantenía vivo; medir tarde lo mató.</span>';
+    el('g_overBody').innerHTML=(timeout?t('over_time'):t('over_open',{p:Math.round(pDead()*100)}))
+      +t('over_tail',{s:s.toFixed(1),o:obs});
     el('g_over').classList.remove('hidden');}
   el('g_obsBtn').addEventListener('click',observe);
   el('g_startBtn').addEventListener('click',gstart);
   el('g_againBtn').addEventListener('click',gstart);
   document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.getElementById('screen-gato').classList.contains('on')){e.preventDefault();observe();}});
-  return {enter,leave};
+  function relang(){if(started&&alive)render();else el('g_label').textContent=t('gl_both');if(!alive&&el('g_over').classList.contains('hidden'))el('g_tip').innerHTML=t('tip_start');}
+  return {enter,leave,relang};
 })();
+/* ============ simulador común (amplitudes reales: H, X, Z, CNOT) ============ */
+var SIM=(function(){
+  const r=Math.SQRT1_2;
+  const G={H:[[r,r],[r,-r]],X:[[0,1],[1,0]],Z:[[1,0],[0,-1]]};
+  function basis(n,i){const s=new Array(1<<n).fill(0);s[i]=1;return s;}
+  function g1(s,n,q,name){const m=G[name],mask=1<<(n-1-q),o=s.slice();
+    for(let i=0;i<s.length;i++){if(i&mask)continue;const j=i|mask;
+      o[i]=m[0][0]*s[i]+m[0][1]*s[j];o[j]=m[1][0]*s[i]+m[1][1]*s[j];}return o;}
+  function cx(s,n,c,tg){const cm=1<<(n-1-c),tm=1<<(n-1-tg),o=s.slice();
+    for(let i=0;i<s.length;i++){if((i&cm)&&!(i&tm)){const j=i|tm;o[i]=s[j];o[j]=s[i];}}return o;}
+  function apply(s,n,op){return op[0]==='CNOT'?cx(s,n,0,1):g1(s,n,op[1],op[0]);}
+  function fid(a,b){let d=0;for(let i=0;i<a.length;i++)d+=a[i]*b[i];return d*d;}
+  function ket(i,n){return '|'+i.toString(2).padStart(n,'0')+'⟩';}
+  function sample(s){let x=Math.random(),acc=0;for(let i=0;i<s.length;i++){acc+=s[i]*s[i];if(x<=acc)return i;}return s.length-1;}
+  /* búsqueda del mínimo de puertas (BFS) */
+  function minGates(start,target,n,ops,maxD){
+    let layer=[start];if(fid(start,target)>0.999)return 0;
+    for(let d=1;d<=maxD;d++){const nx=[];const seen=new Set();
+      for(const s of layer)for(const op of ops){const z=apply(s,n,op);
+        if(fid(z,target)>0.999)return d;
+        const k=z.map(v=>Math.round(v*1000)).join(',');if(!seen.has(k)){seen.add(k);nx.push(z);}}
+      layer=nx;}
+    return maxD;}
+  return {basis,g1,cx,apply,fid,ket,sample,minGates,r};
+})();
+
+/* dibuja columnas de amplitudes con signo */
+function drawAmps(boxId,labId,state,target,n){
+  const box=document.getElementById(boxId),lab=document.getElementById(labId);
+  if(box.children.length!==state.length){box.innerHTML='';lab.innerHTML='';
+    for(let i=0;i<state.length;i++){const c=document.createElement('div');c.className='acol';
+      c.innerHTML='<div class="aghost"></div><div class="abar"></div>';box.appendChild(c);
+      const l=document.createElement('div');lab.appendChild(l);}}
+  const H=box.clientHeight||170,half=H/2-6;
+  for(let i=0;i<state.length;i++){const a=state[i],c=box.children[i],bar=c.querySelector('.abar'),gh=c.querySelector('.aghost');
+    const h=Math.abs(a)*half;bar.className='abar '+(a>=0?'pos':'neg');
+    bar.style.height=Math.max(h,a===0?0:2)+'px';bar.style.top=(a>=0?(H/2-h):H/2)+'px';
+    const tA=target?target[i]:0,th=Math.abs(tA)*half;
+    gh.style.display=(target&&Math.abs(tA)>0.001)?'block':'none';
+    gh.style.height=th+'px';gh.style.top=(tA>=0?(H/2-th):H/2)+'px';
+    const sg=a>0.0005?'+':a<-0.0005?'−':'';
+    lab.children[i].innerHTML=SIM.ket(i,n)+'<small>'+sg+Math.abs(a).toFixed(2)+' · '+Math.round(a*a*100)+'%</small>';}
+}
+function stars(k,m){return k<=m?t('stars3'):t('stars2');}
+
+/* ============ INTERFERENCIA ============ */
+var INTF=(function(){
+  const r=SIM.r,el=id=>document.getElementById(id);
+  const LV=[
+    {start:[1,0],target:[0,1],gates:['X']},
+    {start:[1,0],target:[r,r],gates:['H','X']},
+    {start:[1,0],target:[r,-r],gates:['H','X','Z']},
+    {start:[1,0],target:[0,1],gates:['H','Z']},
+    {start:[r,-r],target:[1,0],gates:['H','Z']}];
+  LV.forEach(l=>l.min=SIM.minGates(l.start,l.target,1,l.gates.map(g=>[g,0]),6));
+  let lv=0,state,hist=[],done=new Array(LV.length).fill(0),busy=false,next=null;
+  function enter(){load(lv);}
+  function load(i){lv=i;state=LV[i].start.slice();hist=[];busy=false;el('i_msg').classList.add('hidden');
+    el('i_status').innerHTML=t('i_tipStart');tabs();gates();render();}
+  function tabs(){const b=el('i_tabs');b.innerHTML='';
+    LV.forEach((l,i)=>{const x=document.createElement('button');x.className=i===lv?'on':'';
+      x.innerHTML=(i+1)+'<small>'+(done[i]?'★'.repeat(done[i]):'')+'</small>';x.onclick=()=>load(i);b.appendChild(x);});}
+  function gates(){const b=el('i_gates');b.innerHTML='';
+    LV[lv].gates.forEach(g=>{const x=document.createElement('button');x.className='g q0';x.innerHTML=g;
+      x.onclick=()=>gate(g);b.appendChild(x);});}
+  function gate(g){if(busy)return;hist.push(state);state=SIM.g1(state,1,0,g);render();check();}
+  function render(){const L_=t('i_lv')[lv];
+    el('i_goal').innerHTML='<b>'+(lv+1)+'. '+L_.n+'</b> — '+L_.g+'<br>'+t('i_only')+LV[lv].gates.join(', ');
+    drawAmps('i_amps','i_lab',state,LV[lv].target,1);el('i_moves').textContent=hist.length;}
+  function check(){if(SIM.fid(state,LV[lv].target)<0.999)return;busy=true;
+    const k=hist.length,m=LV[lv].min;done[lv]=Math.max(done[lv],k<=m?3:2);tabs();
+    setTimeout(()=>{const last=lv===LV.length-1;
+      msg(t('i_won'),t('i_wonB',{d:t('i_lv')[lv].d,n:k,m:m,s:stars(k,m)}),last?t('i_menu'):t('i_next'),
+        ()=>{if(last){msg(t('i_all'),t('i_allB'),t('i_menu'),()=>show('menu'));}else load(lv+1);});},450);}
+  function msg(T,B,btn,act){el('i_msgT').innerHTML=T;el('i_msgB').innerHTML=B;el('i_msgBtn').textContent=btn;next=act;el('i_msg').classList.remove('hidden');}
+  el('i_msgBtn').addEventListener('click',()=>{el('i_msg').classList.add('hidden');if(next){const f=next;next=null;f();}});
+  el('i_undo').addEventListener('click',()=>{if(busy||!hist.length)return;state=hist.pop();render();});
+  el('i_reset').addEventListener('click',()=>load(lv));
+  el('i_measure').addEventListener('click',()=>{if(busy)return;const v=SIM.sample(state);
+    hist.push(state);state=SIM.basis(1,v);render();el('i_status').innerHTML=t('i_meas',{v:v});check();});
+  function relang(){if(state){render();tabs();}}
+  return {enter,relang};
+})();
+
+/* ============ ESTADOS DE BELL ============ */
+var BELL=(function(){
+  const r=SIM.r,el=id=>document.getElementById(id);
+  const T=[{n:'Φ⁺',f:'(|00⟩ + |11⟩)/√2',s:[r,0,0,r]},{n:'Φ⁻',f:'(|00⟩ − |11⟩)/√2',s:[r,0,0,-r]},
+           {n:'Ψ⁺',f:'(|01⟩ + |10⟩)/√2',s:[0,r,r,0]},{n:'Ψ⁻',f:'(|01⟩ − |10⟩)/√2',s:[0,r,-r,0]}];
+  const OPS=[['H',0],['X',0],['Z',0],['H',1],['X',1],['Z',1],['CNOT']];
+  T.forEach(x=>x.min=SIM.minGates(SIM.basis(2,0),x.s,2,OPS,6));
+  let cur=0,state,hist=[],done=[0,0,0,0],busy=false,next=null;
+  function enter(){load(cur);}
+  function load(i){cur=i;state=SIM.basis(2,0);hist=[];busy=false;el('b_msg').classList.add('hidden');
+    el('b_status').innerHTML=t('b_tipStart');tabs();render();}
+  function tabs(){const b=el('b_tabs');b.innerHTML='';
+    T.forEach((x,i)=>{const z=document.createElement('button');z.className=i===cur?'on':'';
+      z.innerHTML=x.n+'<small>'+(done[i]?'★'.repeat(done[i]):'')+'</small>';z.onclick=()=>load(i);b.appendChild(z);});}
+  function render(){const x=T[cur];
+    el('b_goal').innerHTML=t('b_goal',{n:x.n,f:x.f,d:t('b_desc')[cur]});
+    drawAmps('b_amps','b_lab',state,x.s,2);el('b_moves').textContent=hist.length;
+    el('b_undo').disabled=!hist.length||busy;}
+  function gate(op){if(busy)return;hist.push(state);state=SIM.apply(state,2,op);render();check();}
+  function check(){if(SIM.fid(state,T[cur].s)<0.999)return;busy=true;
+    const k=hist.length,m=T[cur].min;done[cur]=Math.max(done[cur],k<=m?3:2);tabs();
+    setTimeout(()=>{el('b_hist').innerHTML='';el('b_msgC').innerHTML='';el('b_run').style.display='';
+      const last=done.every(v=>v>0);
+      el('b_msgT').innerHTML=t('b_won');el('b_msgB').innerHTML=t('b_wonB',{n:T[cur].n,k:k,m:m,s:stars(k,m)});
+      el('b_msgBtn').textContent=last?t('i_menu'):t('b_next');
+      next=()=>{if(last){el('b_msgT').innerHTML=t('b_all');el('b_msgB').innerHTML=t('b_allB');el('b_hist').innerHTML='';el('b_msgC').innerHTML='';
+          el('b_run').style.display='none';el('b_msgBtn').textContent=t('i_menu');el('b_msg').classList.remove('hidden');next=()=>show('menu');}
+        else{let j=(cur+1)%4;while(done[j])j=(j+1)%4;load(j);}};
+      el('b_msg').classList.remove('hidden');},450);}
+  function run(){const c=[0,0,0,0];for(let i=0;i<100;i++)c[SIM.sample(state)]++;
+    const h=el('b_hist');h.innerHTML='';
+    c.forEach((v,i)=>{const d=document.createElement('div');d.innerHTML='<span style="height:0px"></span>'+SIM.ket(i,2)+'<br><b style="color:var(--txt)">'+v+'</b>';h.appendChild(d);
+      setTimeout(()=>{d.firstChild.style.height=Math.max(2,v*0.8)+'px';},30);});
+    el('b_msgC').innerHTML=(cur<2?t('b_same'):t('b_diff'))+(cur%2?t('b_sign'):'');}
+  document.querySelectorAll('[data-bop]').forEach(b=>b.addEventListener('click',()=>gate(b.dataset.bop==='CNOT'?['CNOT']:[b.dataset.bop,+b.dataset.q])));
+  el('b_undo').addEventListener('click',()=>{if(busy||!hist.length)return;state=hist.pop();render();});
+  el('b_reset').addEventListener('click',()=>load(cur));
+  el('b_run').addEventListener('click',run);
+  el('b_msgBtn').addEventListener('click',()=>{el('b_msg').classList.add('hidden');if(next){const f=next;next=null;f();}});
+  function relang(){if(state){render();tabs();}}
+  return {enter,relang};
+})();
+
+/* ============ CORRECTOR CUÁNTICO (código de repetición de 3 cúbits) ============ */
+var QEC=(function(){
+  const el=id=>document.getElementById(id),N=3,ROUNDS=8;
+  let level=1,round=0,score=0,streak=0,enc,state,err,alpha,beta,over=false,started=false,lost=false,par=[null,null];
+  function encode(){const th=0.5+Math.random()*2.1;alpha=Math.cos(th/2);beta=Math.sin(th/2);
+    let s=new Array(8).fill(0);s[0]=alpha;s[7]=beta;
+    if(level===2)for(let q=0;q<3;q++)s=SIM.g1(s,N,q,'H');return s;}
+  function noiseGate(){return level===1?'X':'Z';}
+  function enter(){el('q_end').classList.add('hidden');if(!started)el('q_intro').classList.remove('hidden');else{fixButtons();renderAll();}}
+  function startLevel(l){level=l;round=0;score=0;streak=0;started=true;el('q_intro').classList.add('hidden');el('q_end').classList.add('hidden');fixButtons();newRound();}
+  function newRound(){round++;over=false;lost=false;par=[null,null];enc=encode();state=enc.slice();
+    err=Math.random()<0.25?-1:Math.floor(Math.random()*3);
+    if(err>=0)state=SIM.g1(state,N,err,noiseGate());
+    el('q_next').classList.add('hidden');el('q_status').innerHTML=t('q_tip');renderAll();}
+  /* mide la paridad de los cúbits a y b (base Z en nivel 1, base X en nivel 2) */
+  function measurePar(a,b){if(over)return null;let s=state;
+    if(level===2)for(let q=0;q<3;q++)s=SIM.g1(s,N,q,'H');
+    let pe=0;for(let i=0;i<8;i++){const ba=(i>>(2-a))&1,bb=(i>>(2-b))&1;if(ba===bb)pe+=s[i]*s[i];}
+    const even=Math.random()<pe;let nrm=0;
+    for(let i=0;i<8;i++){const ba=(i>>(2-a))&1,bb=(i>>(2-b))&1;if((ba===bb)!==even)s[i]=0;nrm+=s[i]*s[i];}
+    nrm=Math.sqrt(nrm);s=s.map(v=>v/nrm);
+    if(level===2)for(let q=0;q<3;q++)s=SIM.g1(s,N,q,'H');
+    state=s;return even?+1:-1;}
+  function doPar(k){if(over)return;par[k]=k===0?measurePar(0,1):measurePar(1,2);renderPars();}
+  function peek(k){if(over)return;const i=SIM.sample(state),v=(i>>(2-k))&1;
+    lost=true;state=SIM.basis(3,i);finish(false,t('q_peekMsg',{k:k+1,v:v}));}
+  function fix(k){if(over)return;if(k>=0)state=SIM.g1(state,N,k,noiseGate());
+    const ok=SIM.fid(state,enc)>0.999;
+    if(ok)finish(true,err<0?t('q_okNone'):t('q_ok'));
+    else{lost=true;finish(false,t('q_fail',{w:err<0?t('q_wn'):t('q_wq',{k:err+1})}));}}
+  function finish(ok,txt){over=true;if(ok){score++;streak++;}else streak=0;
+    el('q_status').innerHTML=txt;renderAll();
+    if(round>=ROUNDS)setTimeout(endLevel,900);else el('q_next').classList.remove('hidden');}
+  function endLevel(){el('q_endT').innerHTML=t('q_endT',{l:level});
+    el('q_endB').innerHTML=t('q_endB',{s:score,n:ROUNDS})+'<br><br>'+(level===1?t('q_end1'):t('q_end2'));
+    el('q_endBtn').textContent=level===1?t('q_lvl2'):t('q_again');el('q_end').classList.remove('hidden');}
+  function fixButtons(){const b=el('q_fix');b.innerHTML='';const g=noiseGate();
+    for(let k=0;k<3;k++){const x=document.createElement('button');x.className='g';x.innerHTML=t('q_fix',{g:g,k:k+1});x.onclick=()=>fix(k);b.appendChild(x);}
+    const x=document.createElement('button');x.className='g';x.innerHTML=t('q_none');x.onclick=()=>fix(-1);b.appendChild(x);
+    const P=level===1?['Z₁Z₂','Z₂Z₃']:['X₁X₂','X₂X₃'];el('q_p1l').textContent=P[0];el('q_p2l').textContent=P[1];}
+  function renderPars(){[0,1].forEach(k=>{const b=el(k?'q_p2':'q_p1'),v=par[k];
+    b.textContent=v===null?'?':(v>0?'+1':'−1');b.className=v===null?'':(v>0?'p':'m');});}
+  function renderAll(){el('q_lvl').textContent=t(level===1?'q_lv1':'q_lv2');
+    el('q_rn').textContent=Math.min(round,ROUNDS)+' / '+ROUNDS;el('q_sc').textContent=score;el('q_st').textContent=streak;
+    const pa=Math.round(alpha*alpha*100);el('q_la').style.width=pa+'%';el('q_lb').style.width=(100-pa)+'%';
+    el('q_lbar').classList.toggle('dead',lost);
+    el('q_ltxt').innerHTML=lost?'<b style="color:var(--dead)">'+t('q_lost')+'</b>':t('q_ltxt',{a:alpha.toFixed(2),b:beta.toFixed(2)});
+    renderPars();el('q_syn').innerHTML=t('q_syn');
+    document.querySelectorAll('#q_fix button,.par button,.peeks button').forEach(b=>b.disabled=over);}
+  el('q_start').addEventListener('click',()=>startLevel(1));
+  el('q_m1').addEventListener('click',()=>doPar(0));el('q_m2').addEventListener('click',()=>doPar(1));
+  document.querySelectorAll('[data-peek]').forEach(b=>b.addEventListener('click',()=>peek(+b.dataset.peek)));
+  el('q_next').addEventListener('click',newRound);
+  el('q_hint').addEventListener('click',()=>el('q_syn').classList.toggle('on'));
+  el('q_endBtn').addEventListener('click',()=>startLevel(level===1?2:2));
+  function relang(){if(started){fixButtons();renderAll();}}
+  return {enter,relang};
+})();
+
+applyLang();
 </script>
 </body>
 </html>
