@@ -182,6 +182,8 @@
   .edu{display:block;margin:16px auto 0;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:8px 18px;font-size:13px;cursor:pointer}
   .pick .lvl{float:right;font-size:11px;color:var(--gold)}
 
+  .g:disabled{opacity:.38;cursor:default}
+  .g.done{border-color:var(--alive);color:var(--alive)}
   /* ---- idioma ---- */
   .lang{position:absolute;top:0;right:0;display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;z-index:10}
   .lang button{background:transparent;color:var(--dim);border:none;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1px}
@@ -220,6 +222,10 @@
       <div class="pick" data-go="qec">
         <span class="lvl" data-i="lvl3">nivel 3</span><div class="ico">🛡️🔧⚛️</div>
         <h3 data-i="m_q_t">Corrector Cuántico</h3><p data-i="m_q_p"></p><span class="tag" data-i="m_q_tag"></span>
+      </div>
+      <div class="pick" data-go="tele">
+        <span class="lvl" data-i="lvl3">nivel 3</span><div class="ico">👩‍🔬📡🧑‍🔬</div>
+        <h3 data-i="m_t_t">Teleportación</h3><p data-i="m_t_p"></p><span class="tag" data-i="m_t_tag"></span>
       </div>
     </div>
     <button class="edu" data-go="edu" data-i="edu_btn">🎓 Guía para docentes</button>
@@ -405,6 +411,48 @@
     <div class="overlay hidden" id="q_end"><div class="card"><h2 id="q_endT"></h2><p id="q_endB"></p><button class="d-cardbtn" id="q_endBtn"></button></div></div>
   </div>
 
+  <!-- ========== TELEPORTACIÓN ========== -->
+  <div class="screen" id="screen-tele">
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="t_title">TELEPORTACIÓN CUÁNTICA</h1>
+    <div class="sub" data-i="t_sub">Alice envía un cúbit a Bob con un par de Bell y 2 bits</div>
+    <div class="hud">
+      <div class="stat"><span data-i="q_round">Ronda</span><b class="g-time" id="t_rn">1 / 5</b></div>
+      <div class="stat"><span data-i="t_okN">Teleportados</span><b class="g-obs" id="t_sc">0</b></div>
+      <div class="stat"><span data-i="t_bitsL">Bits recibidos</span><b class="g-best" id="t_bits">??</b></div>
+    </div>
+    <div class="panel">
+      <div class="goal" id="t_psi"></div>
+      <div style="font-size:11px;color:var(--dim);margin-bottom:4px" data-i="t_all">LOS 3 CÚBITS · q0 (Alice) · q1 (Alice) · q2 (Bob)</div>
+      <div class="amps" id="t_amps" style="height:130px"></div>
+      <div class="alab" id="t_lab"></div>
+    </div>
+    <div class="panel">
+      <div class="gates g3 tsteps">
+        <button class="g" data-tstep="0" data-i="t_b0">1 · Par de Bell<small>H₁ · CNOT₁→₂</small></button>
+        <button class="g" data-tstep="1" data-i="t_b1">2 · Alice entrelaza<small>CNOT₀→₁ · H₀</small></button>
+        <button class="g" data-tstep="2" data-i="t_b2">3 · Alice mide<small>q0 y q1 → 2 bits</small></button>
+      </div>
+      <div class="status" id="t_status"></div>
+    </div>
+    <div class="panel" id="t_bobw">
+      <div style="font-size:12px;color:var(--dim)" data-i="t_bob">CÚBIT DE BOB (q2) · el objetivo punteado es el estado de Alice</div>
+      <div class="amps" id="t_bamps" style="height:120px"></div>
+      <div class="alab" id="t_blab"></div>
+      <div class="gates" style="margin-top:12px">
+        <button class="g q1" data-tfix="" data-i="t_fix_I">Nada (I)</button>
+        <button class="g q1" data-tfix="X" data-i="t_fix_X">X</button>
+        <button class="g q1" data-tfix="Z" data-i="t_fix_Z">Z</button>
+        <button class="g q1" data-tfix="XZ" data-i="t_fix_XZ">X y luego Z</button>
+      </div>
+      <div class="status" id="t_res" style="font-weight:700"></div>
+      <button class="next hidden" id="t_next" data-i="q_next">Siguiente ronda →</button>
+      <div style="text-align:right"><button class="sm" id="t_hint" data-i="q_hint" style="margin-top:8px">💡 pista</button></div>
+      <div class="syn" id="t_syn"></div>
+    </div>
+    <div class="overlay hidden" id="t_end"><div class="card"><h2 data-i="t_endT">📡 ¡Teleportación completada!</h2><p id="t_endB"></p><button class="d-cardbtn" id="t_endBtn" data-i="q_again">OTRA VEZ</button></div></div>
+  </div>
+
   <!-- ========== GUÍA DOCENTE ========== -->
   <div class="screen" id="screen-edu">
     <button class="back" data-menu data-i="back">← Menú</button>
@@ -543,7 +591,8 @@ Object.assign(L.es,{
 <tr><td>Duelo Cuántico</td><td>Registro de 2 cúbits, CNOT</td><td>llevar un estado entrelazado a un estado básico eligiendo puertas</td></tr>
 <tr><td>Estados de Bell</td><td>Entrelazamiento, correlaciones</td><td>preparar los 4 estados de Bell y predecir sus resultados de medida</td></tr>
 <tr><td>Gato de Schrödinger</td><td>Medición, efecto Zeno</td><td>describir cómo medir cambia la evolución de un sistema</td></tr>
-<tr><td>Corrector Cuántico</td><td>Código de repetición, síndromes</td><td>deducir un error a partir de paridades sin destruir α y β</td></tr></table>
+<tr><td>Corrector Cuántico</td><td>Código de repetición, síndromes</td><td>deducir un error a partir de paridades sin destruir α y β</td></tr>
+<tr><td>Teleportación</td><td>Par de Bell, medida, bits clásicos</td><td>explicar el protocolo y por qué no viola la relatividad ni la no clonación</td></tr></table>
 <h3>Sesión propuesta (50 minutos)</h3>
 <ol><li><b>10 min · Interferencia</b>, por parejas. Pregunta de cierre: ¿por qué dos H seguidas no hacen nada?</li>
 <li><b>15 min · Estados de Bell.</b> Cada pareja dibuja el circuito mínimo de los 4 estados y lo compara con la del lado.</li>
@@ -611,7 +660,8 @@ Object.assign(L.en,{
 <tr><td>Quantum Duel</td><td>2-qubit register, CNOT</td><td>bring an entangled state to a basis state by choosing gates</td></tr>
 <tr><td>Bell States</td><td>Entanglement, correlations</td><td>prepare the 4 Bell states and predict their measurement outcomes</td></tr>
 <tr><td>Schrödinger’s Cat</td><td>Measurement, Zeno effect</td><td>describe how measuring changes the evolution of a system</td></tr>
-<tr><td>Quantum Corrector</td><td>Repetition code, syndromes</td><td>locate an error from parities without destroying α and β</td></tr></table>
+<tr><td>Quantum Corrector</td><td>Repetition code, syndromes</td><td>locate an error from parities without destroying α and β</td></tr>
+<tr><td>Teleportation</td><td>Bell pair, measurement, classical bits</td><td>explain the protocol and why it breaks neither relativity nor no-cloning</td></tr></table>
 <h3>Suggested session (50 minutes)</h3>
 <ol><li><b>10 min · Interference</b>, in pairs. Closing question: why do two H gates in a row do nothing?</li>
 <li><b>15 min · Bell States.</b> Each pair draws the minimal circuit for all 4 states and compares with their neighbours.</li>
@@ -625,6 +675,44 @@ Object.assign(L.en,{
 <h3>For the instructor</h3>
 <p>One HTML file, open source (github.com/re121/sala-cuantica-), in English and Spanish. Works offline if you download the file. For proposals or workshops, contact Re1.</p>`
 });
+Object.assign(L.es,{
+  m_sub:'seis juegos, física cuántica de verdad',
+  m_t_t:'Teleportación',m_t_p:'Alice envía un cúbit a Bob usando un par de Bell y solo 2 bits clásicos. Tú eliges la corrección correcta para que llegue intacto.',m_t_tag:'5 rondas · 3 cúbits',
+  t_title:'TELEPORTACIÓN CUÁNTICA',t_sub:'Alice envía un cúbit a Bob con un par de Bell y 2 bits',
+  t_okN:'Teleportados',t_bitsL:'Bits recibidos',
+  t_all:'LOS 3 CÚBITS · q0 (Alice) · q1 (Alice) · q2 (Bob)',
+  t_psi:'Alice tiene un cúbit misterioso: <b>|ψ⟩ = {a}|0⟩ {b}|1⟩</b>. Llévalo hasta Bob sin copiarlo.',
+  t_b0:'1 · Par de Bell<small>H₁ · CNOT₁→₂</small>',t_b1:'2 · Alice entrelaza<small>CNOT₀→₁ · H₀</small>',t_b2:'3 · Alice mide<small>q0 y q1 → 2 bits</small>',
+  t_s0:'Primero, Alice y Bob comparten un <b>par de Bell</b> (q1 y q2).',
+  t_s1:'Ahora Alice entrelaza su cúbit misterioso (q0) con su mitad del par.',
+  t_s2:'El estado está repartido en 4 ramas iguales. Alice mide q0 y q1.',
+  t_s3:'Alice midió <b>{b}</b> y se lo envía a Bob por un canal normal. Su cúbit original se destruyó: no hay copia. Elige la corrección de Bob.',
+  t_bob:'CÚBIT DE BOB (q2) · el objetivo punteado es el estado de Alice',
+  t_fix_I:'Nada (I)',t_fix_X:'X',t_fix_Z:'Z',t_fix_XZ:'X y luego Z',
+  t_ok:'✅ ¡Teleportado! Bob tiene ahora exactamente |ψ⟩.',
+  t_bad:'❌ El cúbit de Bob no es |ψ⟩. Con esos bits tocaba: {c}.',
+  t_syn:'<table><tr><td>00</td><td>nada (I)</td></tr><tr><td>01</td><td>X</td></tr><tr><td>10</td><td>Z</td></tr><tr><td>11</td><td>X y luego Z</td></tr></table>',
+  t_endT:'📡 ¡Teleportación completada!',t_endB:'Teleportaste <b>{s} de {n}</b> cúbits.<br><br>Fíjate: el estado no viajó más rápido que la luz (Bob necesita los 2 bits) y nunca hubo dos copias (el teorema de no clonación se cumple).'
+});
+Object.assign(L.en,{
+  m_sub:'six games, real quantum physics',
+  m_t_t:'Teleportation',m_t_p:'Alice sends a qubit to Bob using a Bell pair and only 2 classical bits. You choose the right correction so it arrives intact.',m_t_tag:'5 rounds · 3 qubits',
+  t_title:'QUANTUM TELEPORTATION',t_sub:'Alice sends a qubit to Bob with a Bell pair and 2 bits',
+  t_okN:'Teleported',t_bitsL:'Bits received',
+  t_all:'ALL 3 QUBITS · q0 (Alice) · q1 (Alice) · q2 (Bob)',
+  t_psi:'Alice holds a mystery qubit: <b>|ψ⟩ = {a}|0⟩ {b}|1⟩</b>. Get it to Bob without copying it.',
+  t_b0:'1 · Bell pair<small>H₁ · CNOT₁→₂</small>',t_b1:'2 · Alice entangles<small>CNOT₀→₁ · H₀</small>',t_b2:'3 · Alice measures<small>q0 and q1 → 2 bits</small>',
+  t_s0:'First, Alice and Bob share a <b>Bell pair</b> (q1 and q2).',
+  t_s1:'Now Alice entangles her mystery qubit (q0) with her half of the pair.',
+  t_s2:'The state is spread over 4 equal branches. Alice measures q0 and q1.',
+  t_s3:'Alice measured <b>{b}</b> and sends it to Bob over a normal channel. Her original qubit is gone: no copy exists. Choose Bob’s correction.',
+  t_bob:'BOB’S QUBIT (q2) · the dashed goal is Alice’s state',
+  t_fix_I:'Nothing (I)',t_fix_X:'X',t_fix_Z:'Z',t_fix_XZ:'X then Z',
+  t_ok:'✅ Teleported! Bob now holds exactly |ψ⟩.',
+  t_bad:'❌ Bob’s qubit is not |ψ⟩. With those bits the fix was: {c}.',
+  t_syn:'<table><tr><td>00</td><td>nothing (I)</td></tr><tr><td>01</td><td>X</td></tr><tr><td>10</td><td>Z</td></tr><tr><td>11</td><td>X then Z</td></tr></table>',
+  t_endT:'📡 Teleportation complete!',t_endB:'You teleported <b>{s} of {n}</b> qubits.<br><br>Note: the state did not travel faster than light (Bob needs the 2 bits) and there were never two copies (the no-cloning theorem holds).'
+});
 
 let LANG=(function(){try{const s=localStorage.getItem('qroom_lang');if(s==='es'||s==='en')return s;}catch(e){}
   return (navigator.language||'en').toLowerCase().startsWith('es')?'es':'en';})();
@@ -635,13 +723,13 @@ function applyLang(){
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   if(window.DUELO)DUELO.relang();
   if(window.GATO)GATO.relang();
-  ['INTF','BELL','QEC'].forEach(k=>{if(window[k])window[k].relang();});
+  ['INTF','BELL','QEC','TELE'].forEach(k=>{if(window[k])window[k].relang();});
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{
   LANG=b.dataset.lang;try{localStorage.setItem('qroom_lang',LANG);}catch(e){}applyLang();}));
 
 /* ============ navegación ============ */
-const screens={menu:'screen-menu',duelo:'screen-duelo',gato:'screen-gato',intf:'screen-intf',bell:'screen-bell',qec:'screen-qec',edu:'screen-edu'};
+const screens={menu:'screen-menu',duelo:'screen-duelo',gato:'screen-gato',intf:'screen-intf',bell:'screen-bell',qec:'screen-qec',tele:'screen-tele',edu:'screen-edu'};
 function show(name){
   for(const k in screens) document.getElementById(screens[k]).classList.toggle('on',k===name);
   if(name!=='gato') GATO.leave();
@@ -650,6 +738,7 @@ function show(name){
   if(name==='intf') INTF.enter();
   if(name==='bell') BELL.enter();
   if(name==='qec') QEC.enter();
+  if(name==='tele') TELE.enter();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.pick,.edu').forEach(p=>p.addEventListener('click',()=>show(p.dataset.go)));
@@ -971,6 +1060,50 @@ var QEC=(function(){
   el('q_hint').addEventListener('click',()=>el('q_syn').classList.toggle('on'));
   el('q_endBtn').addEventListener('click',()=>startLevel(level===1?2:2));
   function relang(){if(started){fixButtons();renderAll();}}
+  return {enter,relang};
+})();
+
+/* ============ TELEPORTACIÓN (3 cúbits) ============ */
+var TELE=(function(){
+  const el=id=>document.getElementById(id),N=3,ROUNDS=5;
+  let psi,state,step=0,round=0,score=0,m=[0,0],started=false,busy=false;
+  function newPsi(){const th=0.35+Math.random()*2.4,sg=Math.random()<0.5?1:-1;return [Math.cos(th/2),sg*Math.sin(th/2)];}
+  function enter(){if(!started){started=true;round=0;score=0;newRound();}else render();}
+  function newRound(){round++;psi=newPsi();state=[psi[0],0,0,0,psi[1],0,0,0];step=0;busy=false;
+    el('t_res').innerHTML='';el('t_next').classList.add('hidden');el('t_status').innerHTML=t('t_s0');render();}
+  function bob(){const b=(m[0]<<2)|(m[1]<<1);let a=[state[b],state[b|1]];const n=Math.hypot(a[0],a[1])||1;return a.map(v=>v/n);}
+  function doStep(k){if(busy||k!==step)return;
+    if(k===0){state=SIM.g1(state,N,1,'H');state=SIM.cx(state,N,1,2);el('t_status').innerHTML=t('t_s1');}
+    if(k===1){state=SIM.cx(state,N,0,1);state=SIM.g1(state,N,0,'H');el('t_status').innerHTML=t('t_s2');}
+    if(k===2){const i=SIM.sample(state);m=[(i>>2)&1,(i>>1)&1];
+      state=state.map((v,j)=>(((j>>2)&1)===m[0]&&((j>>1)&1)===m[1])?v:0);
+      const n=Math.sqrt(state.reduce((a,v)=>a+v*v,0));state=state.map(v=>v/n);
+      el('t_status').innerHTML=t('t_s3',{b:''+m[0]+m[1]});}
+    step++;render();}
+  function fix(c){if(busy||step!==3)return;busy=true;
+    if(c.includes('X'))state=SIM.g1(state,N,2,'X');if(c.includes('Z'))state=SIM.g1(state,N,2,'Z');
+    const ok=SIM.fid(bob(),psi)>0.999;if(ok)score++;
+    const need={'00':'I','01':'X','10':'Z','11':'XZ'}[''+m[0]+m[1]];
+    el('t_res').innerHTML=ok?t('t_ok'):t('t_bad',{c:t('t_fix_'+need)});
+    el('t_res').style.color=ok?'var(--alive)':'var(--dead)';step=4;render();
+    if(round>=ROUNDS)setTimeout(()=>{el('t_endB').innerHTML=t('t_endB',{s:score,n:ROUNDS});el('t_end').classList.remove('hidden');},700);
+    else el('t_next').classList.remove('hidden');}
+  function render(){
+    el('t_rn').textContent=Math.min(round,ROUNDS)+' / '+ROUNDS;el('t_sc').textContent=score;
+    el('t_psi').innerHTML=t('t_psi',{a:psi[0].toFixed(2),b:(psi[1]<0?'−':'+')+' '+Math.abs(psi[1]).toFixed(2)});
+    drawAmps('t_amps','t_lab',state,null,3);
+    const showBob=step>=3;el('t_bobw').style.opacity=showBob?1:.35;
+    drawAmps('t_bamps','t_blab',showBob?bob():[0,0],psi,1);
+    el('t_bits').textContent=step>=3?(''+m[0]+m[1]):'??';
+    document.querySelectorAll('[data-tstep]').forEach(b=>{const k=+b.dataset.tstep;b.disabled=busy||k!==step;b.classList.toggle('done',k<step);});
+    document.querySelectorAll('[data-tfix]').forEach(b=>b.disabled=busy||step!==3);
+    el('t_syn').innerHTML=t('t_syn');}
+  document.querySelectorAll('[data-tstep]').forEach(b=>b.addEventListener('click',()=>doStep(+b.dataset.tstep)));
+  document.querySelectorAll('[data-tfix]').forEach(b=>b.addEventListener('click',()=>fix(b.dataset.tfix)));
+  el('t_next').addEventListener('click',newRound);
+  el('t_hint').addEventListener('click',()=>el('t_syn').classList.toggle('on'));
+  el('t_endBtn').addEventListener('click',()=>{el('t_end').classList.add('hidden');round=0;score=0;newRound();});
+  function relang(){if(started){render();el('t_status').innerHTML=t(['t_s0','t_s1','t_s2','t_s3','t_s3'][step],{b:''+m[0]+m[1]});}}
   return {enter,relang};
 })();
 
