@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sala de Juegos Cuánticos · Re1</title>
-<meta name="description" content="Quantum Game Room by Re1: seven browser games built on real quantum physics. Quantum Duel (gates, superposition, entanglement) and Schrödinger's Cat (measurement, Zeno effect).">
+<meta name="description" content="Quantum Game Room by Re1: eight browser games built on real quantum physics. Quantum Duel (gates, superposition, entanglement) and Schrödinger's Cat (measurement, Zeno effect).">
 <meta property="og:title" content="Quantum Game Room · Re1">
-<meta property="og:description" content="Seven games, real quantum physics. Play in your browser.">
+<meta property="og:description" content="Eight games, real quantum physics. Play in your browser.">
 <meta property="og:image" content="https://re121.github.io/sala-cuantica-/cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -198,6 +198,30 @@
   .fopts .ok{border-color:var(--alive);opacity:1!important} .fopts .no{border-color:var(--dead);opacity:1!important}
   .fown{display:flex;gap:8px;margin-top:12px} .fown label{flex:1;text-align:center} .fown input{position:absolute;opacity:0;width:1px;height:1px}
   .fown label:focus-within{outline:2px solid var(--neon)}
+  /* ---- Antivirus cuántico ---- */
+  .avrow{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;transition:border-color .3s}
+  .avtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .avico{font-size:26px;line-height:1}
+  .avname{flex:1 1 150px;min-width:0;font-size:14px;font-weight:700}
+  .avname small{display:block;font-size:12px;color:var(--dim);font-weight:400;margin-top:1px}
+  .avlocks{display:flex;gap:6px}
+  .avlocks button{min-width:74px;min-height:44px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .avlocks button small{display:block;font-size:11px;color:var(--dim);font-weight:400}
+  .avlocks button.on{border-color:var(--c);color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+  .avlocks button:disabled{opacity:.35;cursor:default} .avlocks button.on:disabled{opacity:1}
+  .avt{position:relative;height:16px;background:#0a1020;border-radius:8px;margin-top:9px;overflow:hidden}
+  .avt i{position:absolute;top:0;bottom:0}
+  .avt .z{background:repeating-linear-gradient(45deg,#ff5d8f55 0 5px,#ff5d8f1c 5px 10px)}
+  .avt .b{left:0;top:4px;bottom:4px;border-radius:4px;background:var(--c)}
+  .avt .x{top:4px;bottom:4px;background:var(--dead)}
+  .avt .cur{width:2px;background:#fff}
+  .avax{position:relative;height:18px;font-size:11.5px;color:var(--dim);margin:0 13px 10px}
+  .avax span{position:absolute;transform:translateX(-50%)} .avax span:first-child{transform:none} .avax span:last-child{transform:translateX(-100%)}
+  .avst{flex:0 1 auto;font-size:13px;font-weight:700}
+  .avrow.ok{border-color:var(--alive)} .avrow.ok .avst{color:var(--alive)}
+  .avrow.bad{border-color:var(--dead)} .avrow.bad .avst{color:var(--dead)}
+  .avmsg{font-size:14px;line-height:1.55;min-height:44px}
+  .avmsg b{color:var(--gold)}
   /* ---- idioma ---- */
   .lang{position:absolute;top:0;right:0;display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;z-index:10}
   .lang button{background:transparent;color:var(--dim);border:none;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1px}
@@ -244,6 +268,10 @@
       <div class="pick" data-go="foto">
         <span class="lvl" data-i="lvl1">nivel 1</span><div class="ico">📷✨🧊</div>
         <h3 data-i="m_f_t">Foto Cuántica</h3><p data-i="m_f_p"></p><span class="tag" data-i="m_f_tag"></span>
+      </div>
+      <div class="pick" data-go="av">
+        <span class="lvl" data-i="lvl2">nivel 2</span><div class="ico">🦠🔐⏳</div>
+        <h3 data-i="m_v_t">Antivirus Cuántico</h3><p data-i="m_v_p"></p><span class="tag" data-i="m_v_tag"></span>
       </div>
     </div>
     <button class="edu" data-go="edu" data-i="edu_btn">🎓 Guía para docentes</button>
@@ -504,6 +532,25 @@
     <div class="tip" id="f_why"></div>
   </div>
 
+  <!-- ========== ANTIVIRUS ========== -->
+  <div class="screen" id="screen-av">
+    <button class="back" data-menu data-i="back">← Menú</button>
+    <h1 style="font-size:22px" data-i="v_title">ANTIVIRUS CUÁNTICO</h1>
+    <div class="sub" data-i="v_sub"></div>
+    <div class="hud">
+      <div class="stat"><span data-i="v_net">Red</span><b id="v_lv">1 / 3</b></div>
+      <div class="stat"><span data-i="v_year">Año</span><b class="g-time" id="v_y">2027</b></div>
+      <div class="stat"><span data-i="v_en">Energía</span><b class="g-obs" id="v_e">0</b></div>
+      <div class="stat"><span data-i="v_pts">Puntos</span><b id="v_p">0</b></div>
+    </div>
+    <div class="panel"><div class="avmsg" id="v_msg" aria-live="polite"></div>
+      <div class="actions"><button class="fire" id="v_go"></button><button class="sm" id="v_re"></button></div></div>
+    <div id="v_rows"></div>
+    <div class="avax" id="v_ax"></div>
+    <div class="legend" id="v_leg"></div>
+    <div class="tip" data-i="v_why"></div>
+  </div>
+
   <!-- ========== GUÍA DOCENTE ========== -->
   <div class="screen" id="screen-edu">
     <button class="back" data-menu data-i="back">← Menú</button>
@@ -644,7 +691,8 @@ Object.assign(L.es,{
 <tr><td>Gato de Schrödinger</td><td>Medición, efecto Zeno</td><td>describir cómo medir cambia la evolución de un sistema</td></tr>
 <tr><td>Corrector Cuántico</td><td>Código de repetición, síndromes</td><td>deducir un error a partir de paridades sin destruir α y β</td></tr>
 <tr><td>Teleportación</td><td>Par de Bell, medida, bits clásicos</td><td>explicar el protocolo y por qué no viola la relatividad ni la no clonación</td></tr>
-<tr><td>Foto Cuántica</td><td>Regla de Born, ruido de disparo, interferencia</td><td>explicar cómo surge una imagen de detecciones sueltas al azar</td></tr></table>
+<tr><td>Foto Cuántica</td><td>Regla de Born, ruido de disparo, interferencia</td><td>explicar cómo surge una imagen de detecciones sueltas al azar</td></tr>
+<tr><td>Antivirus Cuántico</td><td>Algoritmo de Shor, criptografía post-cuántica</td><td>decidir qué datos proteger primero según cuántos años deben seguir secretos</td></tr></table>
 <h3>Sesión propuesta (50 minutos)</h3>
 <ol><li><b>10 min · Interferencia</b>, por parejas. Pregunta de cierre: ¿por qué dos H seguidas no hacen nada?</li>
 <li><b>15 min · Estados de Bell.</b> Cada pareja dibuja el circuito mínimo de los 4 estados y lo compara con la del lado.</li>
@@ -714,7 +762,8 @@ Object.assign(L.en,{
 <tr><td>Schrödinger’s Cat</td><td>Measurement, Zeno effect</td><td>describe how measuring changes the evolution of a system</td></tr>
 <tr><td>Quantum Corrector</td><td>Repetition code, syndromes</td><td>locate an error from parities without destroying α and β</td></tr>
 <tr><td>Teleportation</td><td>Bell pair, measurement, classical bits</td><td>explain the protocol and why it breaks neither relativity nor no-cloning</td></tr>
-<tr><td>Quantum Photo</td><td>Born rule, shot noise, interference</td><td>explain how an image emerges from single random detections</td></tr></table>
+<tr><td>Quantum Photo</td><td>Born rule, shot noise, interference</td><td>explain how an image emerges from single random detections</td></tr>
+<tr><td>Quantum Antivirus</td><td>Shor’s algorithm, post-quantum cryptography</td><td>decide which data to protect first, by how many years it must stay secret</td></tr></table>
 <h3>Suggested session (50 minutes)</h3>
 <ol><li><b>10 min · Interference</b>, in pairs. Closing question: why do two H gates in a row do nothing?</li>
 <li><b>15 min · Bell States.</b> Each pair draws the minimal circuit for all 4 states and compares with their neighbours.</li>
@@ -792,6 +841,43 @@ Object.assign(L.en,{
   f_whyS:'Before you look, the waves of the two photos add up, not the photos themselves: that is why <b>fringes</b> appear where they overlap. When you look, one photo remains and the fringes vanish. This is a simulation.'
 });
 
+Object.assign(L.es,{
+  m_sub:'ocho juegos, física cuántica de verdad',
+  m_v_t:'Antivirus Cuántico',m_v_p:'Un virus copia tus mensajes cerrados y espera al ordenador cuántico para abrirlos. ¿Qué secretos proteges primero?',m_v_tag:'3 redes · estrategia',
+  v_title:'ANTIVIRUS CUÁNTICO',v_sub:'el virus roba hoy y abre mañana',v_net:'Red',v_year:'Año',v_en:'Energía',v_pts:'Puntos',
+  v_nets:['Tu casa','El hospital','La ciudad'],
+  v_names:{pizza:'Pedido de pizza',party:'Fiesta sorpresa',chat:'Chat de hoy',photo:'Fotos de familia',blood:'Análisis médico',menu:'Menú del comedor',appt:'Citas de mañana',wifi:'Clave wifi de visitas',deal:'Contrato con un proveedor',hist:'Historial clínico',dna:'ADN de los pacientes',rain:'El tiempo',bus:'Horario del bus',news:'Noticia de mañana',lab:'Investigación nueva',plan:'Planos del puente',love:'Cartas de amor',id:'Identidades'},
+  v_until:'secreto hasta {y}',v_l:['Clásico','Nuevo','Doble'],v_cost:'⚡ {n}',
+  v_g0:'<b>{n}.</b> El virus 🦠 copia todo lo que envías, aunque esté cerrado. El ordenador cuántico llegará entre <b>{a} y {b}</b> y abrirá los candados clásicos.',
+  v_g1:'<b>{n}.</b> Ahora nadie sabe bien cuándo llegará: entre <b>{a} y {b}</b>. No hay energía para todo. ¿Qué arriesgas?',
+  v_g2:'<b>{n}.</b> Llega entre <b>{a} y {b}</b>. Además, el candado nuevo es joven: <b>1 de cada 4 veces</b> alguien le encuentra un fallo. El doble solo cae si fallan los dos.',
+  v_go:'ENVIAR ▶',v_re:'Reiniciar',v_run:'El tiempo pasa. El virus espera con sus copias…',
+  v_q:'⚛️ <b>{y}: llega el ordenador cuántico.</b> Los candados clásicos se abren.',v_f:'🧩 <b>{y}: encuentran un fallo en el candado nuevo.</b>',
+  v_ok:'✅ a salvo',v_bad:'🦠 abierto en {y}',
+  v_e0:'<b>¡Ningún secreto abierto!</b> ⭐⭐⭐ ',v_e1:'<b>Salvaste {s} de {n} secretos.</b> ',v_nofix:'El futuro ya estaba copiado: cambiar el candado después no sirve.',v_short:'Los secretos cortos ya habían caducado cuando el virus pudo abrirlos.',v_dbl:'Un candado doble habría salvado alguno.',v_luck:'Tomaste un riesgo y esta vez salió bien.',
+  v_next:'SIGUIENTE RED ▶',v_again:'JUGAR OTRA VEZ',v_retry:'Repetir esta red',v_end:'🏁 <b>{s} de {n} puntos en las tres redes.</b>',
+  v_leg:['cuándo puede llegar el ordenador cuántico','años en que el secreto queda al descubierto'],
+  v_why:'<b>Qué hay de verdad:</b> un ordenador cuántico grande podría usar el algoritmo de Shor para romper RSA y las curvas elípticas, dos candados muy usados en internet. Por eso ya se usan candados nuevos, a menudo en doble. <span class="w">Las fechas, la energía y el «1 de cada 4» son inventados para el juego.</span> Esto es un juego: no protege tu ordenador de virus.'
+});
+Object.assign(L.en,{
+  m_sub:'eight games, real quantum physics',
+  m_v_t:'Quantum Antivirus',m_v_p:'A virus copies your locked messages and waits for a quantum computer to open them. Which secrets do you protect first?',m_v_tag:'3 networks · strategy',
+  v_title:'QUANTUM ANTIVIRUS',v_sub:'the virus steals today and opens tomorrow',v_net:'Network',v_year:'Year',v_en:'Energy',v_pts:'Points',
+  v_nets:['Your home','The hospital','The city'],
+  v_names:{pizza:'Pizza order',party:'Surprise party',chat:'Today’s chat',photo:'Family photos',blood:'Medical test',menu:'Canteen menu',appt:'Tomorrow’s appointments',wifi:'Guest wifi password',deal:'Supplier contract',hist:'Medical records',dna:'Patients’ DNA',rain:'Weather report',bus:'Bus timetable',news:'Tomorrow’s news',lab:'New research',plan:'Bridge blueprints',love:'Love letters',id:'Identities'},
+  v_until:'secret until {y}',v_l:['Classic','New','Double'],v_cost:'⚡ {n}',
+  v_g0:'<b>{n}.</b> The virus 🦠 copies everything you send, even when it is locked. The quantum computer will arrive between <b>{a} and {b}</b> and open the classic locks.',
+  v_g1:'<b>{n}.</b> Now nobody is sure when it will arrive: between <b>{a} and {b}</b>. There is not enough energy for everything. What do you risk?',
+  v_g2:'<b>{n}.</b> It arrives between <b>{a} and {b}</b>. The new lock is also young: <b>1 time in 4</b> someone finds a flaw in it. The double lock only falls if both fail.',
+  v_go:'SEND ▶',v_re:'Reset',v_run:'Time goes by. The virus waits with its copies…',
+  v_q:'⚛️ <b>{y}: the quantum computer arrives.</b> The classic locks open.',v_f:'🧩 <b>{y}: someone finds a flaw in the new lock.</b>',
+  v_ok:'✅ safe',v_bad:'🦠 opened in {y}',
+  v_e0:'<b>No secrets opened!</b> ⭐⭐⭐ ',v_e1:'<b>You saved {s} of {n} secrets.</b> ',v_nofix:'The messages were already copied: changing the lock later does not help.',v_short:'The short-lived secrets had expired by the time the virus could open them.',v_dbl:'A double lock would have saved some.',v_luck:'You took a risk and this time it paid off.',
+  v_next:'NEXT NETWORK ▶',v_again:'PLAY AGAIN',v_retry:'Repeat this network',v_end:'🏁 <b>{s} of {n} points across the three networks.</b>',
+  v_leg:['when the quantum computer may arrive','years in which the secret is exposed'],
+  v_why:'<b>What is real:</b> a large quantum computer could use Shor’s algorithm to break RSA and elliptic curves, two locks widely used on the internet. That is why new locks are already in use, often doubled up. <span class="w">The dates, the energy and the “1 in 4” are made up for the game.</span> This is a game: it does not protect your computer from viruses.'
+});
+
 let LANG=(function(){try{const s=localStorage.getItem('qroom_lang');if(s==='es'||s==='en')return s;}catch(e){}
   return (navigator.language||'en').toLowerCase().startsWith('es')?'es':'en';})();
 function t(k,v){let s=L[LANG][k];if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;}
@@ -801,13 +887,13 @@ function applyLang(){
   document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   if(window.DUELO)DUELO.relang();
   if(window.GATO)GATO.relang();
-  ['INTF','BELL','QEC','TELE','FOTO'].forEach(k=>{if(window[k])window[k].relang();});
+  ['INTF','BELL','QEC','TELE','FOTO','AV'].forEach(k=>{if(window[k])window[k].relang();});
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{
   LANG=b.dataset.lang;try{localStorage.setItem('qroom_lang',LANG);}catch(e){}applyLang();}));
 
 /* ============ navegación ============ */
-const screens={menu:'screen-menu',duelo:'screen-duelo',gato:'screen-gato',intf:'screen-intf',bell:'screen-bell',qec:'screen-qec',tele:'screen-tele',foto:'screen-foto',edu:'screen-edu'};
+const screens={menu:'screen-menu',duelo:'screen-duelo',gato:'screen-gato',intf:'screen-intf',bell:'screen-bell',qec:'screen-qec',tele:'screen-tele',foto:'screen-foto',av:'screen-av',edu:'screen-edu'};
 function show(name){
   for(const k in screens) document.getElementById(screens[k]).classList.toggle('on',k===name);
   if(name!=='gato') GATO.leave();
@@ -818,6 +904,7 @@ function show(name){
   if(name==='qec') QEC.enter();
   if(name==='tele') TELE.enter();
   if(name==='foto') FOTO.enter(); else FOTO.leave();
+  if(name==='av') AV.enter(); else AV.leave();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.pick,.edu').forEach(p=>p.addEventListener('click',()=>show(p.dataset.go)));
@@ -1249,6 +1336,55 @@ var FOTO=(function(){
   function leave(){on=false;cancelAnimationFrame(raf);}
   function relang(){if(pics)ui();}
   return {enter,leave,relang};
+})();
+
+
+/* ============ ANTIVIRUS CUÁNTICO ============ */
+window.AV=(function(){
+  const el=i=>document.getElementById(i),Y0=2027,Y1=2060,C=['var(--blue)','var(--neon)','var(--gold)'],COST=[1,2,3];
+  // [icono, clave, secreto hasta, puntos]
+  const NET=[
+   {a:2035,b:2038,e:7,locks:2,m:[['🍕','pizza',2027,10],['🎂','party',2028,10],['💬','chat',2029,10],['📷','photo',2055,30],['🩺','blood',2050,30]]},
+   {a:2032,b:2045,e:8,locks:2,m:[['🍲','menu',2027,10],['📅','appt',2027,10],['📶','wifi',2028,10],['📝','deal',2036,20],['📋','hist',2060,30],['🧬','dna',2090,40]]},
+   {a:2031,b:2044,e:12,locks:3,flaw:1,m:[['🌦️','rain',2027,10],['🚌','bus',2028,10],['📰','news',2027,10],['🔬','lab',2040,20],['🌉','plan',2048,30],['💌','love',2056,30],['🪪','id',2085,40]]}];
+  let lv=0,pick=[],best=[0,0,0],st='plan',Q=0,F=0,y=Y0,raf=0,msg=null,rows=[];
+  const pct=v=>Math.max(0,Math.min(100,(v-Y0)/(Y1-Y0)*100)),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const left=()=>NET[lv].e-pick.reduce((s,k)=>s+COST[k],0),max=()=>NET.reduce((s,n)=>s+n.m.reduce((q,m)=>q+m[3],0),0);
+  const opens=k=>k===0?Q:k===1?F:Math.max(Q,F); // el doble cae cuando han caído los dos
+  const stolen=i=>opens(pick[i])<NET[lv].m[i][2];
+  function build(){const n=NET[lv];el('v_rows').innerHTML='';rows=n.m.map((m,i)=>{const d=document.createElement('div');d.className='avrow';
+      d.innerHTML='<div class="avtop"><span class="avico">'+m[0]+'</span><div class="avname"></div><span class="avst"></span><div class="avlocks"></div></div><div class="avt"><i class="z"></i><i class="b"></i><i class="x"></i><i class="cur"></i></div>';
+      const q=c=>d.querySelector(c);q('.z').style.left=pct(n.a)+'%';q('.z').style.width=pct(n.b+1)-pct(n.a)+'%';q('.b').style.width=Math.max(1.5,pct(m[2]))+'%';
+      const bs=[];for(let k=0;k<n.locks;k++){const b=document.createElement('button');b.style.setProperty('--c',C[k]);b.onclick=()=>{pick[i]=k;ui();};q('.avlocks').appendChild(b);bs.push(b);}
+      el('v_rows').appendChild(d);return {d,name:q('.avname'),st:q('.avst'),locks:q('.avlocks'),bs,x:q('.x'),cur:q('.cur')};});
+    el('v_ax').innerHTML=[2027,2035,2040,2045,2050,2060].map(v=>'<span style="left:'+pct(v)+'%">'+v+(v===2060?'+':'')+'</span>').join('');}
+  function ui(){const n=NET[lv],L_=L[LANG],free=left();
+    el('v_lv').textContent=(lv+1)+' / 3';el('v_y').textContent=Math.floor(y);el('v_e').textContent='⚡ '+free;el('v_p').textContent=best.reduce((a,b)=>a+b,0);
+    rows.forEach((r,i)=>{const m=n.m[i],k=pick[i];r.d.style.setProperty('--c',C[k]);
+      r.name.innerHTML=L_.v_names[m[1]]+'<small>'+t('v_until',{y:m[2]})+' · +'+m[3]+'</small>';
+      r.bs.forEach((b,j)=>{b.innerHTML=L_.v_l[j]+'<small>'+t('v_cost',{n:COST[j]})+'</small>';b.classList.toggle('on',j===k);b.setAttribute('aria-pressed',j===k);b.disabled=st!=='plan'||COST[j]-COST[k]>free;});
+      let c='',s='';if(st!=='plan'){if(stolen(i)&&y>=opens(k)){c='bad';s=t('v_bad',{y:opens(k)});}else if(st==='end'||y>m[2]+.5){c='ok';s=t('v_ok');}}
+      r.d.className='avrow '+c;r.st.textContent=s;
+      const o=opens(k),show=c==='bad';r.x.style.left=pct(o)+'%';r.x.style.width=show?pct(Math.min(y,m[2]))-pct(o)+'%':'0';
+      r.cur.style.left=pct(y)+'%';r.cur.style.display=st==='run'?'':'none';});
+    const g=el('v_go');g.disabled=st==='run';g.textContent=st==='end'?t(lv<2?'v_next':'v_again'):t('v_go');
+    el('v_re').textContent=t(st==='end'?'v_retry':'v_re');el('v_re').disabled=st==='run';
+    el('v_msg').innerHTML=msg?msg():t('v_g'+lv,{n:L_.v_nets[lv],a:n.a,b:n.b});
+    el('v_leg').innerHTML='<i style="background:repeating-linear-gradient(45deg,#ff5d8f 0 3px,#ff5d8f44 3px 6px)"></i>'+L_.v_leg[0]+'<br><i style="background:var(--dead)"></i>'+L_.v_leg[1];}
+  function load(i){cancelAnimationFrame(raf);lv=i;st='plan';y=Y0;msg=null;pick=NET[i].m.map(()=>0);build();ui();}
+  function go(){if(st==='end'){if(lv<2)load(lv+1);else{best=[0,0,0];load(0);}window.scrollTo(0,0);return;}
+    if(st!=='plan')return;const n=NET[lv];Q=rnd(n.a,n.b);F=n.flaw&&Math.random()<.25?rnd(2030,2046):9999;st='run';msg=()=>t('v_run');ui();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return end();
+    let last=0;const step=ts=>{const dt=last?Math.min(60,ts-last):0;last=ts;const p=y;y+=dt/1000*5;
+      [[Q,'v_q'],[F,'v_f']].forEach(([v,k])=>{if(p<v&&y>=v)msg=()=>t(k,{y:v});});
+      if(y>=Y1){y=Y1;return end();}ui();raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+  function end(){const n=NET[lv],q=Q,f=F;st='end';y=Y1;const bad=n.m.map((m,i)=>i).filter(stolen),s=n.m.length-bad.length;
+    best[lv]=n.m.reduce((a,m,i)=>a+(bad.includes(i)?0:m[3]),0);
+    const risk=n.m.some((m,i)=>pick[i]===0&&m[2]>n.a),dbl=n.locks>2&&bad.some(i=>pick[i]<2&&Math.max(q,f)>=n.m[i][2]);
+    msg=()=>{const ev=t('v_q',{y:q})+(f<9999?' '+t('v_f',{y:f}):'');
+      return ev+'<br>'+(bad.length?t('v_e1',{s,n:n.m.length})+t('v_nofix')+(dbl?' '+t('v_dbl'):''):t('v_e0')+t(risk?'v_luck':'v_short'))+(lv===2?'<br>'+t('v_end',{s:best.reduce((a,b)=>a+b,0),n:max()}):'');};ui();}
+  el('v_go').onclick=go;el('v_re').onclick=()=>{best[lv]=0;load(lv);};
+  return {enter(){if(!rows.length)load(0);else if(st==='run')load(lv);else ui();},leave(){cancelAnimationFrame(raf);},relang(){if(rows.length)ui();}};
 })();
 
 applyLang();
